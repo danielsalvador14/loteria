@@ -15,20 +15,33 @@ editan aquí, sino en el repositorio `core-ai`.
 
 ## Mapa del código
 
-**Si un cambio altera este mapa, actualízalo en el mismo merge request.**
+**Si un cambio altera este mapa, actualízalo en el mismo merge request.** Las reglas del juego
+(posiciones, formas de ganar, cartas, generador y QR) están en
+**[docs/reglas-del-juego.md](docs/reglas-del-juego.md)**: léelas antes de tocar las tablas.
 
 ```
-App.tsx  ── estado: settings (Settings) y ancho del panel, ambos en localStorage
-  ├─ ControlPanel.tsx  (panel izquierdo; edita settings vía onSettings)
-  │    └─ PageSection     tamaño de hoja y margen
-  ├─ PanelResizer.tsx  (divisor)
-  └─ Sheet.tsx         (hoja a tamaño real en cm; es el nodo que se exporta)
+App.tsx  ── según el # del enlace:
+  ├─ Viewer.tsx    con código: la tabla del QR y «editar una copia» (pensado para celular)
+  └─ Designer.tsx  sin código: settings, juego de tablas con historial (deshacer), exportación
+       ├─ ControlPanel.tsx  generador, lista de tablas, hoja, guardar e imprimir
+       │    ├─ RepeatMeter     indicador de repeticiones
+       │    └─ PageSection     tamaño de hoja y margen
+       ├─ PanelResizer.tsx  (divisor; oculto en celular)
+       ├─ Sheet.tsx         (hoja a tamaño real en cm; se exporta y se imprime)
+       │    └─ TableGrid → CardFace (imagen o carta provisional) y TableQr
+       └─ CardPicker.tsx    elegir carta; también lo usa Viewer
 ```
 
-`geo = getGeometry(page, dpi)` (`lib/dimensions.ts`) da las medidas y los px de exportación.
+- **Tablas**: `lib/cards.ts` (54 cartas, imágenes, `isTable`, `placeCard`), `lib/rules.ts` (formas
+  de ganar y repeticiones), `lib/generator.ts`, `lib/tableCode.ts` (código del QR).
+- **Medidas**: `getGeometry(settings)` en `lib/dimensions.ts`; con 2 tablas la hoja va horizontal.
+- **Impresión**: `Designer` monta todas las hojas en `.print-area` solo al imprimir (`index.css`).
+- **Guardado**: `lib/storage.ts` (localStorage) y `lib/config.ts` (`.json` y saneado).
 
 ### Recetas
 
 - **Nuevo ajuste**: tipo en `types.ts` → valor en `DEFAULT_SETTINGS` → validación en
   `normalizeSettings` → control en `ControlPanel` → uso en `Sheet`.
+- **Nueva forma de ganar**: entrada en `WIN_PATTERNS` (`rules.ts`) y en `docs/reglas-del-juego.md`.
+- **Imágenes de cartas**: copiarlas en `src/assets/cartas/`; aparecen solas al compilar.
 - **Nueva fuente**: importarla en `main.tsx` desde Fontsource; si no, no sale en el PNG.

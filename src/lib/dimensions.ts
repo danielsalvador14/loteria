@@ -1,4 +1,4 @@
-import type { ExportDpi, Page, PagePresetId } from './types';
+import type { ExportDpi, Page, PagePresetId, Settings } from './types';
 
 // Todas las medidas físicas en centímetros.
 export const CSS_DPI = 96; // 1in CSS = 96px
@@ -31,27 +31,47 @@ export const PAGE_PRESETS: readonly PagePreset[] = [
 
 export const PAGE_LIMITS = { minW: 10, maxW: 60, minH: 15, maxH: 80, maxMargin: 3 };
 
-export const DEFAULT_PAGE: Page = { preset: 'carta', w: 21.59, h: 27.94, margin: 1 };
+export const DEFAULT_PAGE: Page = { preset: 'carta', w: 21.59, h: 27.94, margin: 0.8 };
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 
+/** Lado del QR en cm. Menos de 1.5 cm deja módulos muy chicos para la cámara de un celular. */
+export const QR_LIMITS = { min: 1.5, max: 3 };
+/** Espacio entre tablas de una misma hoja (por ahí se corta), en cm. */
+const TABLE_GAP = 0.8;
+/** Espacio entre las cartas y el pie con el QR, en cm. */
+export const FOOTER_GAP = 0.12;
+
 export interface Geometry {
-  sheet: Page;
+  /** Medidas de la hoja ya orientada: con 2 tablas va horizontal. */
+  sheet: { w: number; h: number };
   usable: { w: number; h: number };
   sheetPx: { w: number; h: number };
   exportDpi: ExportDpi;
   exportPx: { w: number; h: number };
+  cols: number;
+  rows: number;
+  tableGap: number;
+  /** Medidas de cada tabla con su pie. */
+  table: { w: number; h: number };
 }
 
-/** Geometría de la hoja a partir de settings.page ({ w, h, margin } en cm) y la resolución de exportación. */
-export function getGeometry(page: Page, dpi: ExportDpi = DEFAULT_EXPORT_DPI): Geometry {
-  const usable = { w: page.w - page.margin * 2, h: page.h - page.margin * 2 };
+/** Geometría de la hoja (cm) a partir del tamaño, el margen y las tablas por hoja. */
+export function getGeometry({ page, perPage, exportDpi }: Settings): Geometry {
+  const sheet = perPage === 2 ? { w: page.h, h: page.w } : { w: page.w, h: page.h };
+  const usable = { w: sheet.w - page.margin * 2, h: sheet.h - page.margin * 2 };
+  const cols = perPage === 1 ? 1 : 2;
+  const rows = perPage === 4 ? 2 : 1;
   return {
-    sheet: page,
+    sheet,
     usable,
-    exportDpi: dpi,
-    sheetPx: { w: page.w * CM_TO_PX, h: page.h * CM_TO_PX },
-    exportPx: { w: Math.round((page.w / 2.54) * dpi), h: Math.round((page.h / 2.54) * dpi) },
+    exportDpi,
+    sheetPx: { w: sheet.w * CM_TO_PX, h: sheet.h * CM_TO_PX },
+    exportPx: { w: Math.round((sheet.w / 2.54) * exportDpi), h: Math.round((sheet.h / 2.54) * exportDpi) },
+    cols,
+    rows,
+    tableGap: TABLE_GAP,
+    table: { w: (usable.w - TABLE_GAP * (cols - 1)) / cols, h: (usable.h - TABLE_GAP * (rows - 1)) / rows },
   };
 }
 

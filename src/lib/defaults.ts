@@ -5,7 +5,10 @@ import type { Settings } from './types';
 export const DEFAULT_SETTINGS: Settings = {
   page: DEFAULT_PAGE,
   exportDpi: DEFAULT_EXPORT_DPI,
-  title: 'Lotería',
-  pageBg: '#ffffff',
-  textColor: '#111827',
+  perPage: 1,
+  count: 30,
+  qrCm: 1.8,
+  gapMm: 1,
+  fit: 'contain',
+  cutLines: true,
 };

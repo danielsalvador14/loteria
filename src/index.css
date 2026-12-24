@@ -53,3 +53,42 @@ input[type="range"] {
 .sheet * {
   -webkit-font-smoothing: antialiased;
 }
+
+/* Carta que se puede cambiar con un clic */
+.card-button:hover,
+.card-button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: -1px;
+}
+
+/* Las hojas para imprimir no se ven en pantalla; al imprimir, son lo único que se ve */
+.print-area {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  height: 0;
+  overflow: hidden;
+}
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+    background: #fff;
+  }
+  .app-ui {
+    display: none;
+  }
+  .print-area {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  .print-area .sheet {
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  .print-area .sheet:not(:last-child) {
+    break-after: page;
+  }
+}
