@@ -1,21 +1,54 @@
 import type { Ref } from 'react';
-import type { Settings } from '../lib/types';
+import TableGrid from './TableGrid';
+import TableQr from './TableQr';
+import { FOOTER_GAP, type Geometry } from '../lib/dimensions';
+import type { Settings, Table } from '../lib/types';
 
 interface SheetProps {
   settings: Settings;
+  geo: Geometry;
+  tables: readonly Table[];
+  /** Índice en el juego de la primera tabla de esta hoja. */
+  first: number;
+  onPick?: (table: number, index: number) => void;
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Hoja a tamaño real en cm: es el nodo que se exporta a PNG. */
-export default function Sheet({ settings, ref }: SheetProps) {
-  const { page, title, pageBg, textColor } = settings;
+const cm = (v: number): string => `${v}cm`;
+const cutCls = 'pointer-events-none absolute border-dashed border-slate-400';
+
+/** Hoja a tamaño real en cm: es el nodo que se exporta a PNG y el que se imprime. */
+export default function Sheet({ settings, geo, tables, first, onPick, ref }: SheetProps) {
+  const { page, perPage, qrCm, gapMm, fit, cutLines } = settings;
   return (
-    <div
-      ref={ref}
-      className="sheet box-border overflow-hidden"
-      style={{ width: `${page.w}cm`, height: `${page.h}cm`, padding: `${page.margin}cm`, background: pageBg, color: textColor }}
-    >
-      <h1 className="text-center font-display text-5xl font-bold">{title}</h1>
+    <div ref={ref} className="sheet relative box-border overflow-hidden bg-white text-black" style={{ width: cm(geo.sheet.w), height: cm(geo.sheet.h), padding: cm(page.margin) }}>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${geo.cols}, ${geo.table.w}cm)`, gridAutoRows: cm(geo.table.h), gap: cm(geo.tableGap) }}>
+        {tables.slice(first, first + perPage).map((table, i) => (
+          <div key={i} className="flex min-h-0 flex-col" style={{ gap: cm(FOOTER_GAP) }}>
+            <div className="min-h-0 flex-1">
+              <TableGrid table={table} gap={`${gapMm}mm`} fit={fit} onPick={onPick && ((index) => onPick(first + i, index))} />
+            </div>
+            <div className="flex flex-none items-center justify-between" style={{ height: cm(qrCm) }}>
+              <div style={{ fontSize: '7pt', lineHeight: 1.35 }}>
+                <div className="font-semibold" style={{ fontSize: '9pt' }}>
+                  Tabla {first + i + 1}
+                </div>
+                {/* Disposición en números, por si no hay celular a la mano */}
+                {[0, 4, 8, 12].map((r) => (
+                  <div key={r} className="tabular-nums text-slate-600">
+                    {table.slice(r, r + 4).map((n) => String(n).padStart(2, '0')).join(' · ')}
+                  </div>
+                ))}
+              </div>
+              <div className="flex-none" style={{ width: cm(qrCm), height: cm(qrCm) }}>
+                <TableQr table={table} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {cutLines && geo.cols > 1 && <div className={`${cutCls} inset-y-0 left-1/2 border-l`} />}
+      {cutLines && geo.rows > 1 && <div className={`${cutCls} inset-x-0 top-1/2 border-t`} />}
     </div>
   );
 }
