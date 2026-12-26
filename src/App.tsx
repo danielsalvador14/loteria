@@ -20,7 +20,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  if (!code) return <Designer openLast={home.openLast} incoming={home.game} />;
+  if (!code) return <Designer initialSelected={home.selected} incoming={home.game} />;
   return (
     <Viewer
       key={code}

@@ -44,7 +44,7 @@ Haz clic en una carta y elige otra. Antes de cambiarla ves si repetiría una for
 
 ### Un QR en cada tabla
 
-Al escanearlo se abre esa tabla en el celular. Desde ahí se ven las demás del juego o se edita una copia.
+Al escanearlo se abre esa tabla en el celular. Desde ahí se ven las demás del juego en una galería o se edita una copia, de esa tabla o de todas.
 
 <img src="docs/media/qr.gif" alt="Junto a la tabla impresa, un celular muestra la tabla de su QR, pasa a la siguiente y edita una copia">
 
@@ -157,6 +157,7 @@ src/
   components/
     Designer.tsx           generador: juego con historial, vista previa, impresión y exportación
     Viewer.tsx             página que abre el QR, pensada para celular
+    SetGallery.tsx         galería con todas las tablas del juego de un QR
     ControlPanel.tsx       panel lateral: generador, tablas, hoja, guardar e imprimir
     RepeatMeter.tsx        indicador de repeticiones
     CardSetSection.tsx     cargar un conjunto de imágenes

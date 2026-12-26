@@ -67,8 +67,9 @@ Reglas:
   funcionar.
 - **El generador está congelado**: si un cambio altera sus resultados (también las formas de ganar), se
   sube `SEED_VERSION` y se conserva el anterior para leer los QR ya impresos.
-- La página muestra la tabla, deja ver las demás del juego y permite editar una copia avisando si repite
-  una forma de ganar con ellas; la tabla impresa no cambia.
+- La página muestra la tabla y deja ver las demás del juego, una por una o en galería. Permite editar una
+  copia de la tabla, avisando si repite una forma de ganar con las demás, o abrir una copia de todo el
+  juego en el generador; las tablas impresas no cambian.
 - **Las ediciones a mano no van en la semilla.** La tabla editada se abre bien, pero los demás QR no la
   conocen: dos tablas editadas por separado sí pueden repetir una forma de ganar. La app lo avisa.
 - Junto al QR se imprimen los 16 números en su posición, por si no hay celular.

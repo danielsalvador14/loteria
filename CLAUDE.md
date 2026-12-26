@@ -22,6 +22,7 @@ editan aquí, sino en el repositorio `core-ai`.
 ```
 App.tsx  ── según el # del enlace:
   ├─ Viewer.tsx    con código: la tabla del QR y «editar una copia» (pensado para celular)
+  │    └─ SetGallery.tsx  todas las tablas del juego en miniatura
   └─ Designer.tsx  sin código: settings, juego de tablas con historial (deshacer), exportación
        ├─ ControlPanel.tsx  generador, lista de tablas, hoja, guardar e imprimir
        │    ├─ RepeatMeter     indicador de repeticiones
