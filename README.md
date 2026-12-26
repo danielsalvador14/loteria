@@ -96,7 +96,7 @@ Antes de imprimir todo el juego, imprime una hoja y escanea su QR con un celular
 | **Tablas por hoja** | 1, 2 (hoja horizontal) o 4, con líneas para cortar opcionales |
 | **Margen** | De 0 a 3 cm (predeterminado 0.8 cm) |
 | **QR** | De 1.5 a 3 cm (predeterminado 1.8 cm) |
-| **Exportación** | PDF a 360 o 720 DPI con todas las hojas o solo la actual, e impresión directa. Carta a 360 DPI: 3060 × 3960 px |
+| **Exportación** | PDF a 360 o 720 DPI con todas las hojas, solo la actual o solo la expansión, e impresión directa. Carta a 360 DPI: 3060 × 3960 px |
 | **Guardado** | Tablas y ajustes se guardan solos en el navegador; también en un archivo `.json` |
 
 <details>
@@ -109,6 +109,7 @@ Antes de imprimir todo el juego, imprime una hoja y escanea su QR con un celular
 - **Tablas**: agregar, rehacer, duplicar o eliminar una sola, sin tocar las demás. Todo se puede deshacer.
 - **Selector de cartas**: busca por nombre o número. Si eliges una carta que ya está en la tabla, las dos cambian de lugar.
 - **QR**: lleva la tabla y la semilla del juego en el enlace; con ella se vuelven a generar las demás tablas. Las ediciones a mano no van en la semilla: la tabla editada se abre bien, pero los demás QR no la conocen. La app lo avisa.
+- **Expandir un juego**: al escanear una tabla ya impresa puedes pedir más tablas, hasta 100 en total. Las anteriores no cambian y las nuevas no repiten formas de ganar con ellas; llevan «Expansión 1» en el pie, su QR muestra el juego completo y se pueden descargar o imprimir solas. Para expandir otra vez, escanea una tabla de la última expansión.
 - **Sin celular**: junto a cada QR se imprimen los 16 números de la tabla en su posición.
 - **Juego en archivo**: descarga las tablas y los ajustes en un `.json` y vuelve a cargarlos en otro navegador.
 
@@ -157,9 +158,10 @@ src/
   components/
     Designer.tsx           generador: juego con historial, vista previa, impresión y exportación
     Viewer.tsx             página que abre el QR, pensada para celular
+    ExpandSet.tsx          pedir más tablas para el juego de un QR
     SetGallery.tsx         galería con todas las tablas del juego de un QR
     ControlPanel.tsx       panel lateral: generador, tablas, hoja, guardar e imprimir
-    DownloadButton.tsx     descargar el PDF: todas las hojas o solo la actual
+    DownloadButton.tsx     descargar el PDF: todas las hojas, la actual o la expansión
     RepeatMeter.tsx        indicador de repeticiones
     CardSetSection.tsx     cargar un conjunto de imágenes
     BorderSection.tsx      borde de las cartas

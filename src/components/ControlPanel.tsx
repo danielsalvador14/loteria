@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { Copy, Dices, Plus, Printer, RefreshCw, Trash2, Undo2 } from 'lucide-react';
 import BorderSection from './BorderSection';
 import CardSetSection from './CardSetSection';
-import DownloadButton, { type DownloadScope } from './DownloadButton';
+import DownloadButton, { type DownloadScope, type ExpansionInfo } from './DownloadButton';
 import PageSection from './PageSection';
 import RepeatMeter from './RepeatMeter';
 import { FieldLabel, Section, Segmented, Slider, Toggle } from './ui';
@@ -34,6 +34,8 @@ interface ControlPanelProps {
   /** Hoja que se está viendo, contando desde 1. */
   page: number;
   pages: number;
+  /** Última expansión; null si el juego no se ha expandido. */
+  expansion: ExpansionInfo | null;
   busy: boolean;
   canUndo: boolean;
   message: string;
@@ -41,7 +43,7 @@ interface ControlPanelProps {
   onSelect: (table: number) => void;
   onSettings: (s: Settings) => void;
   onDownload: (scope: DownloadScope) => void;
-  onPrint: () => void;
+  onPrint: (scope: 'all' | 'expansion') => void;
 }
 
 const smallCls = 'flex items-center justify-center gap-1.5 rounded-md border border-slate-700 px-2 py-1.5 text-xs hover:bg-slate-800 disabled:opacity-40';
@@ -52,7 +54,7 @@ function Heading({ children }: { children: ReactNode }) {
 }
 
 export default function ControlPanel(props: ControlPanelProps) {
-  const { width, settings, tables, selected, report, geo, page, pages, busy, canUndo, message, actions, onSelect, onSettings, onDownload, onPrint } = props;
+  const { width, settings, tables, selected, report, geo, page, pages, expansion, busy, canUndo, message, actions, onSelect, onSettings, onDownload, onPrint } = props;
   const [error, setError] = useState('');
   const D = DEFAULT_SETTINGS;
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch });
@@ -173,15 +175,20 @@ export default function ControlPanel(props: ControlPanelProps) {
       </div>
 
       <footer className="space-y-2 border-t border-slate-800 px-5 py-4">
-        <DownloadButton page={page} pages={pages} disabled={busy || tooBig} onDownload={onDownload} />
+        <DownloadButton page={page} pages={pages} expansion={expansion} disabled={busy || tooBig} onDownload={onDownload} />
         <div className="flex gap-2">
           <div className="flex-1">
             <Segmented options={EXPORT_DPI_OPTIONS.map((value) => ({ value, label: `${value} DPI` }))} value={settings.exportDpi} onChange={(exportDpi) => set({ exportDpi })} />
           </div>
-          <button type="button" disabled={busy} onClick={onPrint} className={smallCls}>
+          <button type="button" disabled={busy} onClick={() => onPrint('all')} className={smallCls}>
             <Printer size={14} /> Imprimir todas
           </button>
         </div>
+        {expansion && (
+          <button type="button" disabled={busy} onClick={() => onPrint('expansion')} className={`${smallCls} w-full`}>
+            <Printer size={14} /> Imprimir solo la expansión {expansion.number}
+          </button>
+        )}
         {tooBig && <p className="text-[11px] text-amber-300">La hoja es muy grande para esta calidad. Baja los DPI.</p>}
         {message && (
           <p role="status" className="text-[11px] text-slate-400">

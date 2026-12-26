@@ -59,7 +59,9 @@ Abre la página publicada con la tabla y su juego en el enlace (`src/lib/tableCo
   y `1` la 54. Los QR anteriores solo traen esto y siguen funcionando.
 - **Semilla**: la versión del generador (`1`) y un número en base 36. Con ella se vuelve a generar el
   juego completo, siempre igual (`src/lib/tableSet.ts`).
-- **Cuántas tablas** tiene el juego y **qué número** es esta; el 0 es una tabla agregada después.
+- **Cuántas tablas** tiene el juego y **qué número** es esta; el 0 es una tabla agregada después. Si el
+  juego se expandió, van separadas por puntos las originales y las de cada expansión: `…-1k3f9zq-30.30-31`
+  es la primera tabla nueva de un juego de 30 con 30 más.
 
 Reglas:
 
@@ -72,6 +74,12 @@ Reglas:
   juego en el generador; las tablas impresas no cambian.
 - **Las ediciones a mano no van en la semilla.** La tabla editada se abre bien, pero los demás QR no la
   conocen: dos tablas editadas por separado sí pueden repetir una forma de ganar. La app lo avisa.
+- **Expandir un juego** conserva la semilla: el generador crea las tablas en orden y cada una evita a las
+  anteriores, así que las primeras salen iguales y las nuevas no repiten formas de ganar con ellas. El
+  máximo sigue siendo 100 tablas en total. Las nuevas llevan «Expansión 1» (2, 3…) junto a su número.
+- **Las tablas ya impresas no saben que hubo una expansión.** Para expandir otra vez hay que escanear una
+  tabla de la última: desde una anterior saldrían de nuevo las mismas. La app lo avisa.
+- Los QR sin semilla no se pueden expandir.
 - Junto al QR se imprimen los 16 números en su posición, por si no hay celular.
 - Mide 1.8 cm de fábrica y no baja de 1.5 cm, para que la cámara pueda leerlo.
 

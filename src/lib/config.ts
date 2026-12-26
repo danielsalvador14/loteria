@@ -48,8 +48,11 @@ export function normalizeSettings(raw: unknown): Settings {
 
 const isInt = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
 
+const isParts = (v: unknown, count: number): boolean =>
+  v === undefined || (Array.isArray(v) && v.length > 1 && v.every((n) => isInt(n, 1, MAX_TABLES)) && v.reduce((a, b) => a + b, 0) === count);
+
 export const isSetRef = (v: unknown): v is SetRef =>
-  isRecord(v) && isInt(v.seed, 0, 0xffffffff) && isInt(v.count, 1, MAX_TABLES) && isInt(v.number, 0, v.count);
+  isRecord(v) && isInt(v.seed, 0, 0xffffffff) && isInt(v.count, 1, MAX_TABLES) && isInt(v.number, 0, v.count) && isParts(v.parts, v.count);
 
 /** Acepta también las tablas de la versión 1, que eran solo la lista de cartas. */
 function normalizeTable(raw: unknown): GameTable | null {

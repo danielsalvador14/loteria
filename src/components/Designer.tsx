@@ -11,7 +11,7 @@ import { getGeometry, type Geometry } from '../lib/dimensions';
 import { exportSheetsPdf } from '../lib/exportPdf';
 import { analyzeRepeats } from '../lib/rules';
 import { loadPanelWidth, loadSettings, loadTables, savePanelWidth, saveSettings, saveTables } from '../lib/storage';
-import { createExtra, createGame } from '../lib/tableSet';
+import { createExtra, createGame, expansionOf, partsOf } from '../lib/tableSet';
 import type { GameTable, Settings } from '../lib/types';
 
 /** Ancho mínimo del panel izquierdo (px); el máximo es la mitad de la ventana. */
@@ -29,6 +29,8 @@ interface Offscreen {
   settings: Settings;
   geo: Geometry;
   tables: readonly GameTable[];
+  /** Número impreso de cada tabla. */
+  numbers: readonly number[];
   pages: readonly number[];
 }
 
@@ -102,6 +104,12 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
   const editedNumbers = tables.flatMap((t, i) => (t.edited ? [i + 1] : []));
   const pageIndex = Math.floor(selected / perPage);
 
+  // Tablas de la última expansión, para sacar solo las nuevas. Una tabla de otro juego no cuenta
+  const gameRef = tables.find((t) => t.ref)?.ref;
+  const lastExpansion = gameRef ? partsOf(gameRef).length - 1 : 0;
+  const expansionNumbers = lastExpansion ? tables.flatMap(({ ref }, i) => (ref?.seed === gameRef?.seed && ref && expansionOf(ref) === lastExpansion ? [i + 1] : [])) : [];
+  const expansion = expansionNumbers.length ? { number: lastExpansion, pages: Math.ceil(expansionNumbers.length / perPage) } : null;
+
   const update = (next: readonly GameTable[]) => setGame((g) => ({ tables: next, past: [...g.past, g.tables].slice(-MAX_UNDO) }));
 
   const actions: TableActions = {
@@ -131,27 +139,29 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
   };
 
   /** Monta las hojas fuera de pantalla y las devuelve cuando ya cargaron sus fuentes e imágenes. */
-  const mountSheets = async (which: readonly number[]): Promise<HTMLElement[]> => {
-    flushSync(() => setOffscreen({ settings, geo, tables, pages: which }));
+  const mountSheets = async (scope: DownloadScope): Promise<HTMLElement[]> => {
+    // La expansión se acomoda en sus propias hojas, sin mezclarse con las tablas anteriores
+    const numbers = scope === 'expansion' ? expansionNumbers : tables.map((_, i) => i + 1);
+    const which = scope === 'page' ? [pageIndex] : Array.from({ length: Math.ceil(numbers.length / perPage) }, (_, p) => p);
+    flushSync(() => setOffscreen({ settings, geo, tables: numbers.map((n) => tables[n - 1]), numbers, pages: which }));
     const root = offscreenRef.current;
     if (!root) throw new Error('No se pudieron preparar las hojas.');
     await Promise.all([document.fonts.ready, ...[...root.querySelectorAll('img')].map((img) => img.decode())]);
     return [...root.querySelectorAll<HTMLElement>('.sheet')];
   };
-  const allPages = Array.from({ length: pages }, (_, p) => p);
 
   const onDownload = async (scope: DownloadScope) => {
-    const which = scope === 'all' ? allPages : [pageIndex];
-    const name = scope === 'all' ? `loteria-${tables.length}-tablas` : `loteria-hoja-${pageIndex + 1}`;
+    const name = { all: `loteria-${tables.length}-tablas`, page: `loteria-hoja-${pageIndex + 1}`, expansion: `loteria-expansion-${lastExpansion}` }[scope];
     setBusy(true);
     setMessage('Preparando el PDF…');
     try {
-      await exportSheetsPdf(await mountSheets(which), {
+      const sheets = await mountSheets(scope);
+      await exportSheetsPdf(sheets, {
         geo,
         filename: `${name}-${geo.exportDpi}dpi.pdf`,
-        onProgress: (page) => setMessage(which.length === 1 ? 'Generando el PDF…' : `Generando la hoja ${page} de ${which.length}…`),
+        onProgress: (page) => setMessage(sheets.length === 1 ? 'Generando el PDF…' : `Generando la hoja ${page} de ${sheets.length}…`),
       });
-      setMessage(`✔ PDF descargado: ${which.length === 1 ? '1 página' : `${which.length} páginas`} a ${geo.exportDpi} DPI`);
+      setMessage(`✔ PDF descargado: ${sheets.length === 1 ? '1 página' : `${sheets.length} páginas`} a ${geo.exportDpi} DPI`);
     } catch (err) {
       console.error(err);
       setMessage('✖ Error al generar el PDF. Revisa la consola.');
@@ -161,11 +171,11 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
     }
   };
 
-  const onPrint = async () => {
+  const onPrint = async (scope: 'all' | 'expansion') => {
     setBusy(true);
     setMessage('');
     try {
-      await mountSheets(allPages);
+      await mountSheets(scope);
       // Las hojas se quitan en «afterprint»
       window.print();
     } catch (err) {
@@ -189,6 +199,7 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
           geo={geo}
           page={pageIndex + 1}
           pages={pages}
+          expansion={expansion}
           busy={busy}
           canUndo={game.past.length > 0}
           message={message}
@@ -242,7 +253,7 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
         <div ref={offscreenRef} className="print-area">
           <style>{`@page { size: ${offscreen.geo.sheet.w}cm ${offscreen.geo.sheet.h}cm; margin: 0; }`}</style>
           {offscreen.pages.map((p) => (
-            <Sheet key={p} settings={offscreen.settings} geo={offscreen.geo} tables={offscreen.tables} first={p * offscreen.settings.perPage} />
+            <Sheet key={p} settings={offscreen.settings} geo={offscreen.geo} tables={offscreen.tables} numbers={offscreen.numbers} first={p * offscreen.settings.perPage} />
           ))}
         </div>
       )}
