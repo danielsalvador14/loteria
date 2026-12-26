@@ -3,7 +3,7 @@ import { Check, Pencil, Plus } from 'lucide-react';
 import CardPicker from './CardPicker';
 import TableGrid from './TableGrid';
 import { MAX_TABLES } from '../lib/generator';
-import { loadTables, saveTables } from '../lib/storage';
+import { loadSettings, loadTables, saveTables } from '../lib/storage';
 import { encodeTable } from '../lib/tableCode';
 import type { Table } from '../lib/types';
 
@@ -21,6 +21,8 @@ export default function Viewer({ table: printed, onHome }: ViewerProps) {
   const [table, setTable] = useState(printed);
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState<number | null>(null);
+  // En el celular de quien escanea no hay nada guardado: se ve sin imágenes
+  const [{ cardSet }] = useState(loadSettings);
   const [error, setError] = useState('');
 
   if (!table) {
@@ -56,7 +58,7 @@ export default function Viewer({ table: printed, onHome }: ViewerProps) {
         <p className="text-sm text-slate-300">{editing ? 'Toca una carta para cambiarla. La tabla impresa no cambia.' : 'Estas son las 16 cartas de la tabla que escaneaste.'}</p>
       </header>
       <div className="aspect-[2/3] w-full rounded-lg bg-white p-2">
-        <TableGrid table={table} gap="4px" onPick={editing ? setPicking : undefined} />
+        <TableGrid table={table} gap="4px" cardSet={cardSet} onPick={editing ? setPicking : undefined} />
       </div>
       {error && <p className="text-sm text-red-300">{error}</p>}
       {editing ? (
@@ -76,7 +78,7 @@ export default function Viewer({ table: printed, onHome }: ViewerProps) {
       <button type="button" onClick={() => onHome(false)} className="py-2 text-sm text-slate-400 underline">
         Ir al generador de tablas
       </button>
-      {picking !== null && <CardPicker table={table} index={picking} onChoose={change} onClose={() => setPicking(null)} />}
+      {picking !== null && <CardPicker table={table} index={picking} cardSet={cardSet} onChoose={change} onClose={() => setPicking(null)} />}
     </main>
   );
 }

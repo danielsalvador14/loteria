@@ -19,14 +19,14 @@ const cutCls = 'pointer-events-none absolute border-dashed border-slate-400';
 
 /** Hoja a tamaño real en cm: es el nodo que se exporta a PNG y el que se imprime. */
 export default function Sheet({ settings, geo, tables, first, onPick, ref }: SheetProps) {
-  const { page, perPage, qrCm, gapMm, fit, cutLines } = settings;
+  const { page, perPage, qrCm, gapMm, fit, cardSet, cutLines } = settings;
   return (
     <div ref={ref} className="sheet relative box-border overflow-hidden bg-white text-black" style={{ width: cm(geo.sheet.w), height: cm(geo.sheet.h), padding: cm(page.margin) }}>
       <div className="grid" style={{ gridTemplateColumns: `repeat(${geo.cols}, ${geo.table.w}cm)`, gridAutoRows: cm(geo.table.h), gap: cm(geo.tableGap) }}>
         {tables.slice(first, first + perPage).map((table, i) => (
           <div key={i} className="flex min-h-0 flex-col" style={{ gap: cm(FOOTER_GAP) }}>
             <div className="min-h-0 flex-1">
-              <TableGrid table={table} gap={`${gapMm}mm`} fit={fit} onPick={onPick && ((index) => onPick(first + i, index))} />
+              <TableGrid table={table} gap={`${gapMm}mm`} cardSet={cardSet} fit={fit} onPick={onPick && ((index) => onPick(first + i, index))} />
             </div>
             <div className="flex flex-none items-center justify-between" style={{ height: cm(qrCm) }}>
               <div style={{ fontSize: '7pt', lineHeight: 1.35 }}>

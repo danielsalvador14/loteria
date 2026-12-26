@@ -3,11 +3,12 @@ import { X } from 'lucide-react';
 import CardFace from './CardFace';
 import { CARDS, getCard, placeCard, searchCards } from '../lib/cards';
 import { analyzeRepeats } from '../lib/rules';
-import type { Table } from '../lib/types';
+import type { CardSetId, Table } from '../lib/types';
 
 interface CardPickerProps {
   table: Table;
   index: number;
+  cardSet: CardSetId | null;
   /** Las demás tablas del juego, para avisar si el cambio repetiría una forma de ganar. */
   others?: readonly Table[];
   onChoose: (table: Table) => void;
@@ -15,7 +16,7 @@ interface CardPickerProps {
 }
 
 /** Ventana para elegir qué carta va en una posición. */
-export default function CardPicker({ table, index, others = [], onChoose, onClose }: CardPickerProps) {
+export default function CardPicker({ table, index, cardSet, others = [], onChoose, onClose }: CardPickerProps) {
   const [query, setQuery] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -74,7 +75,7 @@ export default function CardPicker({ table, index, others = [], onChoose, onClos
                 className={`rounded-md p-1 text-left text-[11px] transition ${current ? 'bg-amber-500/20 ring-2 ring-amber-500' : 'hover:bg-slate-800'}`}
               >
                 <div className="aspect-[2/3] w-full">
-                  <CardFace id={id} />
+                  <CardFace id={id} cardSet={cardSet} />
                 </div>
                 <div className="mt-1 truncate">
                   {id}. {name}

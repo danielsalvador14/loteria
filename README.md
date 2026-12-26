@@ -12,8 +12,17 @@ Generador de tablas de lotería mexicana para imprimir.
 - **Imprime** 1, 2 o 4 tablas por hoja, como PDF o como PNG a 360 o 720 DPI.
 - **QR en cada tabla**: abre esa tabla en el celular, con opción de editar una copia.
 
-Las reglas completas están en [docs/reglas-del-juego.md](docs/reglas-del-juego.md). Las imágenes de
-las cartas van en [src/assets/cartas/](src/assets/cartas/LEEME.md).
+Las reglas completas están en [docs/reglas-del-juego.md](docs/reglas-del-juego.md).
+
+## Imágenes de las cartas
+
+La app empieza sin imágenes: cada carta muestra su número y nombre. En «Cartas» se escribe el nombre
+de un conjunto y se pulsa «Cargar cartas»:
+
+| Conjunto | Carpeta | Número y nombre |
+|---|---|---|
+| `cartas_ejemplo` (libres de derechos) | [public/cartas_ejemplo/](public/cartas_ejemplo/LEEME.md) | Los agrega la app |
+| `original` | `public/original/` | Ya vienen en la imagen |
 
 ## Uso
 
@@ -33,9 +42,11 @@ Cada cambio integrado a `main` se publica solo en GitHub Pages.
 docs/
   reglas-del-juego.md      posiciones, formas de ganar, cartas, generador y QR
   conventions.md           reglas propias del proyecto
+public/
+  cartas_ejemplo/          imágenes libres de derechos, solo el dibujo
+  original/                imágenes con número y nombre incluidos
 src/
   App.tsx                  elige entre el generador y la tabla de un QR
-  assets/cartas/           imágenes de las 54 cartas
   components/              generador, hoja, selector de cartas, página del QR y controles (ui.tsx)
   lib/                     cartas, reglas, generador, código del QR, medidas y exportación
 ```

@@ -83,5 +83,9 @@ Abre la página publicada con la tabla en el enlace: `…/loteria/#` y 16 letras
 | 17 | El Bandolón | 35 | La Estrella | 53 | El Arpa |
 | 18 | El Violoncello | 36 | El Cazo | 54 | La Rana |
 
-Las imágenes van en `src/assets/cartas/` (ver su `LEEME.md`). Ya incluyen número, nombre y
-dibujo, así que la app solo las coloca.
+Las imágenes vienen en dos conjuntos (`src/lib/cardSets.ts`), y de fábrica no se carga ninguno:
+
+- `cartas_ejemplo`: solo el dibujo; la app agrega el número y el nombre.
+- `original`: ya incluyen número y nombre, así que la app solo las coloca.
+
+Los archivos se llaman con el número de la carta y su nombre: `30-el-camaron.webp`.

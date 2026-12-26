@@ -5,6 +5,8 @@ export type PagePresetId = 'carta' | 'oficio-mx' | 'custom';
 export type TablesPerPage = 1 | 2 | 4;
 /** Cómo se acomoda la imagen en su casilla: completa o llenando el espacio (recorta). */
 export type CardFit = 'contain' | 'cover';
+/** Conjunto de imágenes: el nombre de su carpeta en `public/`. */
+export type CardSetId = 'cartas_ejemplo' | 'original';
 
 /** Hoja: medidas y margen en cm. */
 export interface Page {
@@ -31,6 +33,8 @@ export interface Settings {
   /** Separación entre cartas en mm. */
   gapMm: number;
   fit: CardFit;
+  /** Imágenes de las cartas; null = sin imágenes, solo número y nombre. */
+  cardSet: CardSetId | null;
   /** Líneas punteadas para cortar cuando hay varias tablas por hoja. */
   cutLines: boolean;
 }

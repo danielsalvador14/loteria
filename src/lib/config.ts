@@ -1,4 +1,5 @@
 import { isTable } from './cards';
+import { isCardSetId } from './cardSets';
 import { DEFAULT_SETTINGS } from './defaults';
 import { isExportDpi, QR_LIMITS, sanitizePage } from './dimensions';
 import { MAX_TABLES } from './generator';
@@ -25,6 +26,7 @@ export function normalizeSettings(raw: unknown): Settings {
     qrCm: num(s.qrCm, QR_LIMITS.min, QR_LIMITS.max, D.qrCm),
     gapMm: num(s.gapMm, 0, 5, D.gapMm),
     fit: s.fit === 'contain' || s.fit === 'cover' ? s.fit : D.fit,
+    cardSet: isCardSetId(s.cardSet) ? s.cardSet : D.cardSet,
     cutLines: typeof s.cutLines === 'boolean' ? s.cutLines : D.cutLines,
   };
 }
