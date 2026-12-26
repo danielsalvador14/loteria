@@ -10,7 +10,8 @@ Generador de tablas de lotería mexicana para imprimir.
   que otra, y muestra cuántas repeticiones hay.
 - **Edita**: clic en una carta de la hoja para cambiarla por otra. Todo se puede deshacer.
 - **Imprime** 1, 2 o 4 tablas por hoja, como PDF o como PNG a 360 o 720 DPI.
-- **QR en cada tabla**: abre esa tabla en el celular, con opción de editar una copia.
+- **QR en cada tabla**: abre esa tabla en el celular y, con su semilla, todo el juego: se pueden ver las
+  demás tablas o editar una copia sin repetir formas de ganar.
 
 Las reglas completas están en [docs/reglas-del-juego.md](docs/reglas-del-juego.md).
 

@@ -3,14 +3,15 @@ import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import CardPicker from './CardPicker';
 import ControlPanel, { type TableActions } from './ControlPanel';
+import EditBanner from './EditBanner';
 import PanelResizer from './PanelResizer';
 import Sheet from './Sheet';
 import { getGeometry } from '../lib/dimensions';
 import { exportSheetPng } from '../lib/exportPng';
-import { generateTables } from '../lib/generator';
 import { analyzeRepeats } from '../lib/rules';
 import { loadPanelWidth, loadSettings, loadTables, savePanelWidth, saveSettings, saveTables } from '../lib/storage';
-import type { Settings, Table } from '../lib/types';
+import { createExtra, createGame } from '../lib/tableSet';
+import type { GameTable, Settings } from '../lib/types';
 
 /** Ancho mínimo del panel izquierdo (px); el máximo es la mitad de la ventana. */
 const PANEL_MIN = 380;
@@ -18,21 +19,24 @@ const MAX_UNDO = 50;
 
 /** Tablas del juego y su historial para «Deshacer». */
 interface Game {
-  tables: readonly Table[];
-  past: readonly (readonly Table[])[];
+  tables: readonly GameTable[];
+  past: readonly (readonly GameTable[])[];
 }
 
 interface DesignerProps {
   /** Abre el juego en la última tabla (recién agregada desde un enlace). */
-  openLast: boolean;
+  openLast?: boolean;
+  /** Juego completo que viene de un QR: reemplaza al guardado, que queda en «Deshacer». */
+  incoming?: readonly GameTable[];
 }
 
 /** Generador, editor y exportación del juego de tablas. */
-export default function Designer({ openLast }: DesignerProps) {
+export default function Designer({ openLast, incoming }: DesignerProps) {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [game, setGame] = useState<Game>(() => {
     const saved = loadTables();
-    return { tables: saved.length ? saved : generateTables(settings.count), past: [] };
+    if (incoming) return { tables: incoming, past: saved.length ? [saved] : [] };
+    return { tables: saved.length ? saved : createGame(settings.count), past: [] };
   });
   const { tables } = game;
   const [selectedRaw, setSelected] = useState(() => (openLast ? tables.length - 1 : 0));
@@ -77,8 +81,8 @@ export default function Designer({ openLast }: DesignerProps) {
     return () => ro.disconnect();
   }, []);
 
-  const report = useMemo(() => analyzeRepeats(tables), [tables]);
-  const others = useMemo(() => (picking ? tables.filter((_, i) => i !== picking.table) : []), [tables, picking]);
+  const report = useMemo(() => analyzeRepeats(tables.map((t) => t.cards)), [tables]);
+  const others = useMemo(() => (picking ? tables.filter((_, i) => i !== picking.table).map((t) => t.cards) : []), [tables, picking]);
   const geo = useMemo(() => getGeometry(settings), [settings]);
   const { w, h } = geo.sheetPx;
   const scale = Math.max(0.1, Math.min((viewport.width - 32) / w, (viewport.height - 32) / h));
@@ -87,22 +91,23 @@ export default function Designer({ openLast }: DesignerProps) {
 
   const { perPage } = settings;
   const pages = Math.ceil(tables.length / perPage);
+  const editedNumbers = tables.flatMap((t, i) => (t.edited ? [i + 1] : []));
   const pageIndex = Math.floor(selected / perPage);
 
-  const update = (next: readonly Table[]) => setGame((g) => ({ tables: next, past: [...g.past, g.tables].slice(-MAX_UNDO) }));
+  const update = (next: readonly GameTable[]) => setGame((g) => ({ tables: next, past: [...g.past, g.tables].slice(-MAX_UNDO) }));
 
   const actions: TableActions = {
     generate: () => {
-      update(generateTables(settings.count));
+      update(createGame(settings.count));
       setSelected(0);
     },
     add: () => {
-      update([...tables, ...generateTables(1, tables)]);
+      update([...tables, createExtra(tables)]);
       setSelected(tables.length);
     },
     redo: () => {
-      const [fresh] = generateTables(1, tables);
-      update(tables.map((t, i) => (i === selected ? fresh : t)));
+      const { cards } = createExtra(tables);
+      update(tables.map((t, i) => (i === selected ? { ...t, cards, edited: true } : t)));
     },
     duplicate: () => {
       update([...tables, tables[selected]]);
@@ -179,6 +184,9 @@ export default function Designer({ openLast }: DesignerProps) {
           <PanelResizer width={panelW} min={PANEL_MIN} max={panelMax} onWidth={setPanelWidth} />
         </div>
         <main className="flex min-w-0 flex-1 flex-col bg-[#2a2f3a] max-md:h-[80vh] max-md:flex-none">
+          {editedNumbers.length > 0 && (
+            <EditBanner>{editedNumbers.length === 1 ? `La tabla ${editedNumbers[0]} se editó o agregó a mano.` : `Las tablas ${editedNumbers.join(', ')} se editaron o agregaron a mano.`}</EditBanner>
+          )}
           <nav className="flex flex-none items-center justify-center gap-3 border-b border-black/30 bg-slate-900/80 py-2 text-xs">
             <button type="button" title="Hoja anterior" disabled={pageIndex === 0} onClick={() => setSelected((pageIndex - 1) * perPage)} className="rounded p-1.5 hover:bg-slate-700 disabled:opacity-30">
               <ChevronLeft size={16} />
@@ -198,13 +206,13 @@ export default function Designer({ openLast }: DesignerProps) {
         </main>
         {picking && (
           <CardPicker
-            table={tables[picking.table]}
+            table={tables[picking.table].cards}
             index={picking.index}
             cardSet={settings.cardSet}
             others={others}
             onClose={() => setPicking(null)}
             onChoose={(next) => {
-              update(tables.map((t, i) => (i === picking.table ? next : t)));
+              update(tables.map((t, i) => (i === picking.table ? { ...t, cards: next, edited: true } : t)));
               setSelected(picking.table);
               setPicking(null);
             }}

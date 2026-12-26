@@ -33,6 +33,24 @@ export interface Page {
  */
 export type Table = readonly number[];
 
+/** De qué juego salió una tabla: con la semilla se vuelve a generar completo. */
+export interface SetRef {
+  seed: number;
+  /** Cuántas tablas tiene el juego original. */
+  count: number;
+  /** Número de la tabla en ese juego, desde 1; 0 si se agregó después. */
+  number: number;
+}
+
+/** Tabla dentro del juego que se edita. */
+export interface GameTable {
+  cards: Table;
+  /** null en las tablas de versiones anteriores, sin semilla. */
+  ref: SetRef | null;
+  /** Se cambió o se agregó a mano: ya no es la que da la semilla. */
+  edited: boolean;
+}
+
 export interface Settings {
   page: Page;
   exportDpi: ExportDpi;

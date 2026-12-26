@@ -1,5 +1,5 @@
 import { normalizeSettings, normalizeTables } from './config';
-import type { Settings, Table } from './types';
+import type { GameTable, Settings } from './types';
 
 const SETTINGS_KEY = 'loteria:v1';
 const TABLES_KEY = 'loteria:tablas';
@@ -25,8 +25,8 @@ function write(key: string, value: unknown): void {
 
 export const loadSettings = (): Settings => normalizeSettings(read(SETTINGS_KEY));
 export const saveSettings = (s: Settings): void => write(SETTINGS_KEY, s);
-export const loadTables = (): Table[] => normalizeTables(read(TABLES_KEY));
-export const saveTables = (t: readonly Table[]): void => write(TABLES_KEY, t);
+export const loadTables = (): GameTable[] => normalizeTables(read(TABLES_KEY));
+export const saveTables = (t: readonly GameTable[]): void => write(TABLES_KEY, t);
 export const savePanelWidth = (w: number): void => write(PANEL_KEY, w);
 
 export function loadPanelWidth(min: number): number {

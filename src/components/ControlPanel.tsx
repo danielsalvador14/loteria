@@ -10,7 +10,7 @@ import { DEFAULT_SETTINGS } from '../lib/defaults';
 import { EXPORT_DPI_OPTIONS, QR_LIMITS, exceedsCanvasLimit, type Geometry } from '../lib/dimensions';
 import { MAX_TABLES } from '../lib/generator';
 import type { RepeatReport } from '../lib/rules';
-import type { Settings, Table } from '../lib/types';
+import type { GameTable, Settings } from '../lib/types';
 
 export interface TableActions {
   generate: () => void;
@@ -26,7 +26,7 @@ export interface TableActions {
 interface ControlPanelProps {
   width: number;
   settings: Settings;
-  tables: readonly Table[];
+  tables: readonly GameTable[];
   selected: number;
   report: RepeatReport;
   geo: Geometry;
@@ -78,6 +78,7 @@ export default function ControlPanel(props: ControlPanelProps) {
             <Dices size={16} /> Generar {settings.count === 1 ? '1 tabla' : `${settings.count} tablas`}
           </button>
           <p className="text-[11px] text-slate-500">Reemplaza las tablas actuales. Puedes volver atrás con «Deshacer».</p>
+          {tables.some((t) => !t.ref) && <p className="text-[11px] text-amber-300">Hay tablas de una versión anterior: su QR solo abre esa tabla. Genera un juego nuevo para que cada QR incluya todo el juego.</p>}
           <RepeatMeter report={report} onSelect={onSelect} />
         </Section>
 
