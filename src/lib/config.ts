@@ -3,10 +3,10 @@ import { isCardSetId } from './cardSets';
 import { BORDER_LIMITS, DEFAULT_SETTINGS } from './defaults';
 import { isExportDpi, QR_LIMITS, sanitizePage } from './dimensions';
 import { MAX_TABLES } from './generator';
-import type { BorderStyle, CardBorder, Settings, Table } from './types';
+import type { BorderStyle, CardBorder, GameTable, SetRef, Settings } from './types';
 
 export const CONFIG_APP = 'loteria';
-export const CONFIG_VERSION = 1;
+export const CONFIG_VERSION = 2;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -46,12 +46,25 @@ export function normalizeSettings(raw: unknown): Settings {
   };
 }
 
+const isInt = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+
+export const isSetRef = (v: unknown): v is SetRef =>
+  isRecord(v) && isInt(v.seed, 0, 0xffffffff) && isInt(v.count, 1, MAX_TABLES) && isInt(v.number, 0, v.count);
+
+/** Acepta también las tablas de la versión 1, que eran solo la lista de cartas. */
+function normalizeTable(raw: unknown): GameTable | null {
+  if (isTable(raw)) return { cards: raw, ref: null, edited: false };
+  if (!isRecord(raw) || !isTable(raw.cards)) return null;
+  return { cards: raw.cards, ref: isSetRef(raw.ref) ? raw.ref : null, edited: raw.edited === true };
+}
+
 /** Descarta las tablas inválidas (cartas repetidas, inexistentes o incompletas). */
-export const normalizeTables = (raw: unknown): Table[] => (Array.isArray(raw) ? raw.filter(isTable).slice(0, MAX_TABLES) : []);
+export const normalizeTables = (raw: unknown): GameTable[] =>
+  Array.isArray(raw) ? raw.map(normalizeTable).filter((t) => t !== null).slice(0, MAX_TABLES) : [];
 
 export interface GameFile {
   settings: Settings;
-  tables: Table[];
+  tables: GameTable[];
 }
 
 /** Lee un archivo de juego o lanza un Error con mensaje para el usuario. */

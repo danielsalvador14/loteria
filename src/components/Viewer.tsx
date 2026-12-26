@@ -1,84 +1,157 @@
-import { useState } from 'react';
-import { Check, Pencil, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, LayoutGrid, Pencil, Plus } from 'lucide-react';
 import CardPicker from './CardPicker';
+import EditBanner from './EditBanner';
 import TableGrid from './TableGrid';
 import { MAX_TABLES } from '../lib/generator';
 import { loadSettings, loadTables, saveTables } from '../lib/storage';
-import { encodeTable } from '../lib/tableCode';
-import type { Table } from '../lib/types';
+import { encodeTable, type DecodedTable } from '../lib/tableCode';
+import { rebuildSet, toGame } from '../lib/tableSet';
+import type { GameTable, Table } from '../lib/types';
+
+/** Cómo se abre el generador: tal cual, en la última tabla (recién agregada) o con otro juego. */
+export type HomeTarget = { openLast?: boolean; game?: GameTable[] };
 
 interface ViewerProps {
   /** null si el código del enlace no es válido. */
-  table: Table | null;
-  /** Va al generador; `added` indica que se acaba de agregar esta tabla. */
-  onHome: (added: boolean) => void;
+  scanned: DecodedTable | null;
+  onHome: (target: HomeTarget) => void;
 }
 
-const buttonCls = 'flex items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold';
+const buttonCls = 'flex items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold disabled:opacity-40';
+const same = (a: Table, b: Table): boolean => a.every((card, i) => card === b[i]);
 
-/** Página que abre el QR: muestra la tabla impresa y permite editar una copia. Pensada para celular. */
-export default function Viewer({ table: printed, onHome }: ViewerProps) {
-  const [table, setTable] = useState(printed);
+export default function Viewer({ scanned, onHome }: ViewerProps) {
+  if (scanned) return <TableViewer scanned={scanned} onHome={onHome} />;
+  return (
+    <main className="mx-auto max-w-md space-y-4 p-8 text-center">
+      <h1 className="font-display text-2xl font-bold text-amber-400">Esta tabla no existe</h1>
+      <p className="text-sm text-slate-300">El enlace está incompleto o dañado. Vuelve a escanear el QR.</p>
+      <button type="button" onClick={() => onHome({})} className={`${buttonCls} mx-auto bg-amber-500 text-slate-950`}>
+        Ir al generador
+      </button>
+    </main>
+  );
+}
+
+/**
+ * Página que abre el QR: muestra la tabla impresa, deja ver las demás de su juego (se rehacen con la semilla)
+ * y permite editar una copia sin repetir formas de ganar. Pensada para celular.
+ */
+function TableViewer({ scanned: { table: printed, ref }, onHome }: { scanned: DecodedTable; onHome: ViewerProps['onHome'] }) {
+  const own = ref?.number ?? 0;
+  /** Tablas distintas a las de la semilla, por número: la escaneada y las editadas aquí. */
+  const [changed, setChanged] = useState<ReadonlyMap<number, Table>>(() => new Map([[own, printed]]));
+  const [original, setOriginal] = useState<readonly Table[] | null>(null);
+  const [number, setNumber] = useState(own);
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState<number | null>(null);
+  const [error, setError] = useState('');
   // En el celular de quien escanea no hay nada guardado: se ven las cartas de ejemplo
   const [{ cardSet }] = useState(loadSettings);
-  const [error, setError] = useState('');
 
-  if (!table) {
-    return (
-      <main className="mx-auto max-w-md space-y-4 p-8 text-center">
-        <h1 className="font-display text-2xl font-bold text-amber-400">Esta tabla no existe</h1>
-        <p className="text-sm text-slate-300">El enlace está incompleto o dañado. Vuelve a escanear el QR.</p>
-        <button type="button" onClick={() => onHome(false)} className={`${buttonCls} mx-auto bg-amber-500 text-slate-950`}>
-          Ir al generador
-        </button>
-      </main>
-    );
-  }
+  useEffect(() => {
+    if (!ref) return;
+    const abort = new AbortController();
+    void rebuildSet(ref, abort.signal).then((set) => set && setOriginal(set));
+    return () => abort.abort();
+  }, [ref]);
+
+  /** El juego como se conoce aquí, con los cambios puestos; la posición es el número menos 1. */
+  const game = useMemo(() => original?.map((t, i) => changed.get(i + 1) ?? t) ?? null, [original, changed]);
+  const others = useMemo(() => game?.filter((_, i) => i + 1 !== number) ?? [], [game, number]);
+  const table = changed.get(number) ?? original?.[number - 1] ?? printed;
+  const isEdited = number === 0 ? !same(table, printed) || ref !== null : original ? !same(table, original[number - 1]) : !same(table, printed);
+
+  const go = (next: number) => {
+    setNumber(next);
+    setError('');
+    const target = changed.get(next) ?? original?.[next - 1] ?? printed;
+    window.history.replaceState(null, '', `#${encodeTable(target, ref && { ...ref, number: next })}`);
+  };
 
   const change = (next: Table) => {
-    setTable(next);
+    setChanged(new Map(changed).set(number, next));
     setPicking(null);
     // El enlace siempre corresponde a la tabla que se ve, para poder compartirla
-    window.history.replaceState(null, '', `#${encodeTable(next)}`);
+    window.history.replaceState(null, '', `#${encodeTable(next, ref && { ...ref, number })}`);
   };
+
+  const entry: GameTable = { cards: table, ref: ref && { ...ref, number }, edited: isEdited };
 
   const addToGame = () => {
     const tables = loadTables();
     if (tables.length >= MAX_TABLES) return setError(`Tu juego ya tiene el máximo de ${MAX_TABLES} tablas.`);
-    saveTables([...tables, table]);
-    onHome(true);
+    saveTables([...tables, entry]);
+    onHome({ openLast: true });
   };
 
+  const openGame = () => {
+    if (!ref || !original || !game) return;
+    const full: GameTable[] = toGame(original, ref.seed).map((t, i) => (same(t.cards, game[i]) ? t : { ...t, cards: game[i], edited: true }));
+    const extra = changed.get(0);
+    if (extra && full.length < MAX_TABLES) full.push({ cards: extra, ref: { ...ref, number: 0 }, edited: true });
+    onHome({ game: full });
+  };
+
+  const title = !ref ? 'Tabla de lotería' : number === 0 ? `Tabla extra de un juego de ${ref.count}` : `Tabla ${number} de ${ref.count}`;
+  const first = own === 0 ? 0 : 1;
+
   return (
-    <main className="mx-auto flex min-h-full max-w-xl flex-col gap-4 p-4">
-      <header>
-        <h1 className="font-display text-2xl font-bold text-amber-400">{editing ? 'Edita tu copia' : 'Tabla de lotería'}</h1>
-        <p className="text-sm text-slate-300">{editing ? 'Toca una carta para cambiarla. La tabla impresa no cambia.' : 'Estas son las 16 cartas de la tabla que escaneaste.'}</p>
-      </header>
-      <div className="aspect-[2/3] w-full rounded-lg bg-white p-2">
-        <TableGrid table={table} gap="4px" cardSet={cardSet} onPick={editing ? setPicking : undefined} />
-      </div>
-      {error && <p className="text-sm text-red-300">{error}</p>}
-      {editing ? (
-        <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => setEditing(false)} className={`${buttonCls} border border-slate-600`}>
-            <Check size={16} /> Terminar
-          </button>
-          <button type="button" onClick={addToGame} className={`${buttonCls} bg-amber-500 text-slate-950`}>
-            <Plus size={16} /> Agregar a mi juego
-          </button>
+    <>
+      {isEdited && <EditBanner>Esta tabla se editó a mano.</EditBanner>}
+      <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+        <header className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl font-bold text-amber-400">{title}</h1>
+            <p className="text-sm text-slate-300">
+              {editing ? 'Toca una carta para cambiarla. La tabla impresa no cambia.' : number === own ? 'Estas son las 16 cartas de la tabla que escaneaste.' : 'Otra tabla del mismo juego.'}
+            </p>
+          </div>
+          {ref && (
+            <nav className="flex flex-none gap-1">
+              <button type="button" title="Tabla anterior" disabled={!original || number <= first} onClick={() => go(number - 1)} className="rounded border border-slate-700 p-2.5 disabled:opacity-30">
+                <ChevronLeft size={18} />
+              </button>
+              <button type="button" title="Tabla siguiente" disabled={!original || number >= ref.count} onClick={() => go(number + 1)} className="rounded border border-slate-700 p-2.5 disabled:opacity-30">
+                <ChevronRight size={18} />
+              </button>
+            </nav>
+          )}
+        </header>
+        <div className="aspect-[2/3] w-full rounded-lg bg-white p-2">
+          <TableGrid table={table} gap="4px" cardSet={cardSet} onPick={editing ? setPicking : undefined} />
         </div>
-      ) : (
-        <button type="button" onClick={() => setEditing(true)} className={`${buttonCls} bg-amber-500 text-slate-950`}>
-          <Pencil size={16} /> Editar una copia
+        {ref && !original && <p className="text-center text-xs text-slate-400">Cargando las demás tablas del juego…</p>}
+        {error && <p className="text-sm text-red-300">{error}</p>}
+        {editing ? (
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => setEditing(false)} className={`${buttonCls} border border-slate-600`}>
+              <Check size={16} /> Terminar
+            </button>
+            <button type="button" onClick={addToGame} className={`${buttonCls} bg-amber-500 text-slate-950`}>
+              <Plus size={16} /> Agregar a mi juego
+            </button>
+          </div>
+        ) : (
+          // Se espera a tener las demás tablas para poder avisar si un cambio repite una forma de ganar
+          <button type="button" disabled={ref !== null && !original} onClick={() => setEditing(true)} className={`${buttonCls} bg-amber-500 text-slate-950`}>
+            <Pencil size={16} /> Editar una copia
+          </button>
+        )}
+        {ref && (
+          <div>
+            <button type="button" disabled={!original} onClick={openGame} className={`${buttonCls} w-full border border-slate-600`}>
+              <LayoutGrid size={16} /> Abrir el juego completo ({ref.count})
+            </button>
+            <p className="mt-1 text-center text-[11px] text-slate-500">Reemplaza las tablas guardadas en este navegador; se puede deshacer al abrirlo.</p>
+          </div>
+        )}
+        <button type="button" onClick={() => onHome({})} className="py-2 text-sm text-slate-400 underline">
+          Ir al generador de tablas
         </button>
-      )}
-      <button type="button" onClick={() => onHome(false)} className="py-2 text-sm text-slate-400 underline">
-        Ir al generador de tablas
-      </button>
-      {picking !== null && <CardPicker table={table} index={picking} cardSet={cardSet} onChoose={change} onClose={() => setPicking(null)} />}
-    </main>
+        {picking !== null && <CardPicker table={table} index={picking} cardSet={cardSet} others={others} onChoose={change} onClose={() => setPicking(null)} />}
+      </main>
+    </>
   );
 }

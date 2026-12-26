@@ -1,3 +1,4 @@
+// Con la misma semilla debe salir siempre el mismo juego: antes de cambiar algo aquí, ver SEED_VERSION en tableSet.ts.
 import { CARD_COUNT, TABLE_SIZE } from './cards';
 import { WIN_PATTERNS } from './rules';
 import type { Table } from './types';
@@ -107,15 +108,19 @@ function buildTable(used: Used, rng: Rng): Table {
   return best;
 }
 
-/** Crea `count` tablas al azar que se repitan lo menos posible entre sí y con `existing`. */
-export function generateTables(count: number, existing: readonly Table[] = [], rng: Rng = Math.random): Table[] {
+/** Tablas al azar, sin fin, que se repiten lo menos posible entre sí y con `existing`. */
+export function* tableStream(existing: readonly Table[], rng: Rng): Generator<Table, never> {
   const used = new Used();
   existing.forEach((t) => used.add(t));
-  const out: Table[] = [];
-  for (let i = 0; i < count; i++) {
+  while (true) {
     const table = buildTable(used, rng);
     used.add(table);
-    out.push(table);
+    yield table;
   }
-  return out;
+}
+
+/** Crea `count` tablas con `tableStream`. */
+export function generateTables(count: number, existing: readonly Table[] = [], rng: Rng = Math.random): Table[] {
+  const stream = tableStream(existing, rng);
+  return Array.from({ length: count }, () => stream.next().value);
 }

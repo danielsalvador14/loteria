@@ -2,12 +2,12 @@ import type { Ref } from 'react';
 import TableGrid from './TableGrid';
 import TableQr from './TableQr';
 import { FOOTER_GAP, type Geometry } from '../lib/dimensions';
-import type { Settings, Table } from '../lib/types';
+import type { GameTable, Settings } from '../lib/types';
 
 interface SheetProps {
   settings: Settings;
   geo: Geometry;
-  tables: readonly Table[];
+  tables: readonly GameTable[];
   /** Índice en el juego de la primera tabla de esta hoja. */
   first: number;
   onPick?: (table: number, index: number) => void;
@@ -23,7 +23,7 @@ export default function Sheet({ settings, geo, tables, first, onPick, ref }: She
   return (
     <div ref={ref} className="sheet relative box-border overflow-hidden bg-white text-black" style={{ width: cm(geo.sheet.w), height: cm(geo.sheet.h), padding: cm(page.margin) }}>
       <div className="grid" style={{ gridTemplateColumns: `repeat(${geo.cols}, ${geo.table.w}cm)`, gridAutoRows: cm(geo.table.h), gap: cm(geo.tableGap) }}>
-        {tables.slice(first, first + perPage).map((table, i) => (
+        {tables.slice(first, first + perPage).map(({ cards: table, ref: setRef }, i) => (
           <div key={i} className="flex min-h-0 flex-col" style={{ gap: cm(FOOTER_GAP) }}>
             <div className="min-h-0 flex-1">
               <TableGrid table={table} gap={`${gapMm}mm`} cardSet={cardSet} fit={fit} border={border} onPick={onPick && ((index) => onPick(first + i, index))} />
@@ -41,7 +41,7 @@ export default function Sheet({ settings, geo, tables, first, onPick, ref }: She
                 ))}
               </div>
               <div className="flex-none" style={{ width: cm(qrCm), height: cm(qrCm) }}>
-                <TableQr table={table} />
+                <TableQr table={table} setRef={setRef} />
               </div>
             </div>
           </div>

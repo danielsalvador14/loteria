@@ -31,11 +31,13 @@ App.tsx  ── según el # del enlace:
        ├─ PanelResizer.tsx  (divisor; oculto en celular)
        ├─ Sheet.tsx         (hoja a tamaño real en cm; se exporta y se imprime)
        │    └─ TableGrid → CardFace (imagen o carta provisional) y TableQr
+       ├─ EditBanner.tsx    aviso de tablas editadas a mano; también lo usa Viewer
        └─ CardPicker.tsx    elegir carta; también lo usa Viewer
 ```
 
 - **Tablas**: `lib/cards.ts` (54 cartas, `isTable`, `placeCard`), `lib/rules.ts` (formas
-  de ganar y repeticiones), `lib/generator.ts`, `lib/tableCode.ts` (código del QR).
+  de ganar y repeticiones), `lib/generator.ts`, `lib/tableSet.ts` (juego a partir de una semilla; generador
+  congelado por `SEED_VERSION`), `lib/tableCode.ts` (código del QR).
 - **Imágenes**: `lib/cardSets.ts` (conjuntos `cartas_ejemplo` y `original`); `vite.config.ts` lista
   los archivos de `public/<conjunto>/` y `scripts/fondos.py` genera `lib/cardBackgrounds.json`.
 - **Medidas**: `getGeometry(settings)` en `lib/dimensions.ts`; con 2 tablas la hoja va horizontal.

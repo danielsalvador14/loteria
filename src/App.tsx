@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Designer from './components/Designer';
-import Viewer from './components/Viewer';
+import Viewer, { type HomeTarget } from './components/Viewer';
 import { decodeTable } from './lib/tableCode';
 
 const readHash = (): string => window.location.hash.slice(1);
@@ -8,25 +8,26 @@ const readHash = (): string => window.location.hash.slice(1);
 /** Con un código tras el # (el del QR) muestra esa tabla; sin él, el generador. */
 export default function App() {
   const [code, setCode] = useState(readHash);
-  const [added, setAdded] = useState(false);
+  const [home, setHome] = useState<HomeTarget>({});
+  const scanned = useMemo(() => decodeTable(code), [code]);
 
   useEffect(() => {
     const onHash = () => {
-      setAdded(false);
+      setHome({});
       setCode(readHash());
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  if (!code) return <Designer openLast={added} />;
+  if (!code) return <Designer openLast={home.openLast} incoming={home.game} />;
   return (
     <Viewer
       key={code}
-      table={decodeTable(code)}
-      onHome={(wasAdded) => {
+      scanned={scanned}
+      onHome={(target) => {
         window.history.pushState(null, '', window.location.pathname);
-        setAdded(wasAdded);
+        setHome(target);
         setCode('');
       }}
     />

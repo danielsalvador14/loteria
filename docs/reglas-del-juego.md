@@ -51,12 +51,26 @@ en común entre dos tablas (`analyzeRepeats` en `src/lib/rules.ts`).
 
 ## El QR de cada tabla
 
-Abre la página publicada con la tabla en el enlace: `…/loteria/#` y 16 letras, una por posición
-(`src/lib/tableCode.ts`). `A`–`Z` son las cartas 1–26, `a`–`z` las 27–52, `0` la 53 y `1` la 54.
+Abre la página publicada con la tabla y su juego en el enlace (`src/lib/tableCode.ts`):
 
-- **No se puede cambiar** ni el alfabeto ni la dirección: las tablas ya impresas dejarían de
+`…/loteria/#ABCDEFGHIJKLMNOP-1k3f9zq-30-7`
+
+- **Tabla**: 16 letras, una por posición. `A`–`Z` son las cartas 1–26, `a`–`z` las 27–52, `0` la 53
+  y `1` la 54. Los QR anteriores solo traen esto y siguen funcionando.
+- **Semilla**: la versión del generador (`1`) y un número en base 36. Con ella se vuelve a generar el
+  juego completo, siempre igual (`src/lib/tableSet.ts`).
+- **Cuántas tablas** tiene el juego y **qué número** es esta; el 0 es una tabla agregada después.
+
+Reglas:
+
+- **No se puede cambiar** el alfabeto, el formato ni la dirección: las tablas ya impresas dejarían de
   funcionar.
-- La página muestra la tabla y permite editar una copia; la tabla impresa no cambia.
+- **El generador está congelado**: si un cambio altera sus resultados (también las formas de ganar), se
+  sube `SEED_VERSION` y se conserva el anterior para leer los QR ya impresos.
+- La página muestra la tabla, deja ver las demás del juego y permite editar una copia avisando si repite
+  una forma de ganar con ellas; la tabla impresa no cambia.
+- **Las ediciones a mano no van en la semilla.** La tabla editada se abre bien, pero los demás QR no la
+  conocen: dos tablas editadas por separado sí pueden repetir una forma de ganar. La app lo avisa.
 - Junto al QR se imprimen los 16 números en su posición, por si no hay celular.
 - Mide 1.8 cm de fábrica y no baja de 1.5 cm, para que la cámara pueda leerlo.
 
