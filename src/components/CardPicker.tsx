@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import CardFace from './CardFace';
 import { CARDS, getCard, placeCard, searchCards } from '../lib/cards';
+import { getCardRatio } from '../lib/cardSets';
 import { analyzeRepeats } from '../lib/rules';
 import type { CardSetId, Table } from '../lib/types';
 
@@ -74,7 +75,7 @@ export default function CardPicker({ table, index, cardSet, others = [], onChoos
                 onClick={() => onChoose(placeCard(table, index, id))}
                 className={`rounded-md p-1 text-left text-[11px] transition ${current ? 'bg-amber-500/20 ring-2 ring-amber-500' : 'hover:bg-slate-800'}`}
               >
-                <div className="aspect-[2/3] w-full">
+                <div className="w-full" style={{ aspectRatio: getCardRatio(cardSet) ?? 2 / 3 }}>
                   <CardFace id={id} cardSet={cardSet} />
                 </div>
                 <div className="mt-1 truncate">

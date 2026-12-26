@@ -140,7 +140,7 @@ export default function ControlPanel(props: ControlPanelProps) {
           <Segmented
             options={[
               { value: 'contain', label: 'Completa' },
-              { value: 'cover', label: 'Llenar (recorta)' },
+              { value: 'cover', label: 'Llenar la hoja (recorta)' },
             ]}
             value={settings.fit}
             def={D.fit}

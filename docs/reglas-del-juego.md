@@ -85,7 +85,7 @@ Abre la página publicada con la tabla en el enlace: `…/loteria/#` y 16 letras
 
 Las imágenes vienen en dos conjuntos (`src/lib/cardSets.ts`), y de fábrica no se carga ninguno:
 
-- `cartas_ejemplo`: solo el dibujo; la app agrega el número y el nombre.
+- `cartas_ejemplo`: solo el dibujo; la app pone encima el número y el nombre.
 - `original`: ya incluyen número y nombre, así que la app solo las coloca.
 
 Los archivos se llaman con el número de la carta y su nombre: `30-el-camaron.webp`.

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Pencil, Plus } from 'lucide-react';
 import CardPicker from './CardPicker';
 import TableGrid from './TableGrid';
+import { getCardRatio } from '../lib/cardSets';
 import { MAX_TABLES } from '../lib/generator';
 import { loadSettings, loadTables, saveTables } from '../lib/storage';
 import { encodeTable } from '../lib/tableCode';
@@ -57,7 +58,7 @@ export default function Viewer({ table: printed, onHome }: ViewerProps) {
         <h1 className="font-display text-2xl font-bold text-amber-400">{editing ? 'Edita tu copia' : 'Tabla de lotería'}</h1>
         <p className="text-sm text-slate-300">{editing ? 'Toca una carta para cambiarla. La tabla impresa no cambia.' : 'Estas son las 16 cartas de la tabla que escaneaste.'}</p>
       </header>
-      <div className="aspect-[2/3] w-full rounded-lg bg-white p-2">
+      <div className="w-full rounded-lg bg-white p-2" style={{ aspectRatio: getCardRatio(cardSet) ?? 2 / 3 }}>
         <TableGrid table={table} gap="4px" cardSet={cardSet} onPick={editing ? setPicking : undefined} />
       </div>
       {error && <p className="text-sm text-red-300">{error}</p>}

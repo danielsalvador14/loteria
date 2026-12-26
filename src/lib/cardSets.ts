@@ -1,10 +1,17 @@
 import { CARDS, plain } from './cards';
 import type { CardSetId } from './types';
 
+interface CardSet {
+  /** La imagen ya trae número y nombre: la app no los agrega. */
+  labeled: boolean;
+  /** Ancho entre alto de sus imágenes; la cuadrícula lo usa para no dejar huecos. */
+  ratio: number;
+}
+
 /** Conjuntos de imágenes: cada uno es una carpeta de `public/` con el mismo nombre. */
-const SETS: Record<CardSetId, { /** La imagen ya trae número y nombre: la app no los agrega. */ labeled: boolean }> = {
-  cartas_ejemplo: { labeled: false },
-  original: { labeled: true },
+const SETS: Record<CardSetId, CardSet> = {
+  cartas_ejemplo: { labeled: false, ratio: 1000 / 1500 },
+  original: { labeled: true, ratio: 768 / 1376 },
 };
 
 export const DEFAULT_CARD_SET: CardSetId = 'cartas_ejemplo';
@@ -30,4 +37,6 @@ const IMAGES: Record<CardSetId, ReadonlyMap<number | undefined, string>> = {
 /** URL de la imagen, o undefined si no hay conjunto cargado o le falta esa carta. */
 export const getCardImage = (set: CardSetId | null, id: number): string | undefined => (set ? IMAGES[set].get(id) : undefined);
 export const isLabeled = (set: CardSetId | null): boolean => set !== null && SETS[set].labeled;
+/** Proporción de las cartas, o null sin imágenes: la carta provisional se adapta a cualquier casilla. */
+export const getCardRatio = (set: CardSetId | null): number | null => (set ? SETS[set].ratio : null);
 export const countMissing = (set: CardSetId): number => CARDS.filter((c) => !getCardImage(set, c.id)).length;
