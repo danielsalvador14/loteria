@@ -13,6 +13,6 @@ submódulo `.core-ai`. Aquí solo va lo que es exclusivo de este proyecto.
 
 ## Antes de abrir el merge request
 
-- [ ] Si se tocó la hoja: se probó el PNG y la impresión con 1, 2 y 4 tablas por hoja.
+- [ ] Si se tocó la hoja: se probó el PDF y la impresión con 1, 2 y 4 tablas por hoja.
 - [ ] Si se tocó el QR o la hoja: el QR se escaneó con un celular y abre la tabla correcta.
 - [ ] Si se tocó el generador: un juego de 50 tablas da 0 formas de ganar repetidas.

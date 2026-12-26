@@ -10,10 +10,10 @@ export const DEFAULT_EXPORT_DPI: ExportDpi = 360;
 
 export const isExportDpi = (v: unknown): v is ExportDpi => (EXPORT_DPI_OPTIONS as readonly unknown[]).includes(v);
 
-/** Lado máximo del PNG: html-to-image reduce la imagen sin avisar si lo supera. */
+/** Lado máximo de la imagen de una hoja: html-to-image reduce la imagen sin avisar si lo supera. */
 export const MAX_EXPORT_SIDE = 16384;
 
-/** true si el PNG saldría reducido y, por lo tanto, no abriría a tamaño real. */
+/** true si la imagen saldría reducida, con menos DPI de los elegidos. */
 export const exceedsCanvasLimit = ({ w, h }: { w: number; h: number }): boolean => w > MAX_EXPORT_SIDE || h > MAX_EXPORT_SIDE;
 
 export interface PagePreset {

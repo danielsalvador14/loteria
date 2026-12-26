@@ -61,7 +61,7 @@ input[type="range"] {
   outline-offset: -1px;
 }
 
-/* Las hojas para imprimir no se ven en pantalla; al imprimir, son lo único que se ve */
+/* Las hojas para imprimir o exportar no se ven en pantalla; al imprimir, son lo único que se ve */
 .print-area {
   position: absolute;
   left: -9999px;

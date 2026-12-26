@@ -28,7 +28,8 @@ App.tsx  ── según el # del enlace:
        │    ├─ RepeatMeter     indicador de repeticiones
        │    ├─ CardSetSection  cargar un conjunto de imágenes por su nombre
        │    ├─ BorderSection   borde de las cartas
-       │    └─ PageSection     tamaño de hoja y margen
+       │    ├─ PageSection     tamaño de hoja y margen
+       │    └─ DownloadButton  PDF de todas las hojas o solo de la actual
        ├─ PanelResizer.tsx  (divisor; oculto en celular)
        ├─ Sheet.tsx         (hoja a tamaño real en cm; se exporta y se imprime)
        │    └─ TableGrid → CardFace (imagen o carta provisional) y TableQr
@@ -42,7 +43,8 @@ App.tsx  ── según el # del enlace:
 - **Imágenes**: `lib/cardSets.ts` (conjuntos `cartas_ejemplo` y `original`); `vite.config.ts` lista
   los archivos de `public/<conjunto>/` y `scripts/fondos.py` genera `lib/cardBackgrounds.json`.
 - **Medidas**: `getGeometry(settings)` en `lib/dimensions.ts`; con 2 tablas la hoja va horizontal.
-- **Impresión**: `Designer` monta todas las hojas en `.print-area` solo al imprimir (`index.css`).
+- **Impresión y PDF**: `Designer` monta las hojas en `.print-area` solo mientras se imprime o exporta (`index.css`);
+  `lib/exportPdf.ts` las captura una por una y `lib/pdf.ts` arma el archivo.
 - **Guardado**: `lib/storage.ts` (localStorage) y `lib/config.ts` (`.json` y saneado).
 
 ### Recetas
@@ -52,4 +54,4 @@ App.tsx  ── según el # del enlace:
 - **Nueva forma de ganar**: entrada en `WIN_PATTERNS` (`rules.ts`) y en `docs/reglas-del-juego.md`.
 - **Imágenes de cartas**: copiarlas en `public/cartas_ejemplo/` (ver su `LEEME.md`), ejecutar
   `python3 scripts/fondos.py` y reiniciar `dev`.
-- **Nueva fuente**: importarla en `main.tsx` desde Fontsource; si no, no sale en el PNG.
+- **Nueva fuente**: importarla en `main.tsx` desde Fontsource; si no, no sale en el PDF.

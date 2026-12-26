@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
-import { Copy, Dices, Download, Plus, Printer, RefreshCw, Trash2, Undo2 } from 'lucide-react';
+import { Copy, Dices, Plus, Printer, RefreshCw, Trash2, Undo2 } from 'lucide-react';
 import BorderSection from './BorderSection';
 import CardSetSection from './CardSetSection';
+import DownloadButton, { type DownloadScope } from './DownloadButton';
 import PageSection from './PageSection';
 import RepeatMeter from './RepeatMeter';
 import { FieldLabel, Section, Segmented, Slider, Toggle } from './ui';
@@ -30,13 +31,16 @@ interface ControlPanelProps {
   selected: number;
   report: RepeatReport;
   geo: Geometry;
+  /** Hoja que se está viendo, contando desde 1. */
+  page: number;
+  pages: number;
   busy: boolean;
   canUndo: boolean;
   message: string;
   actions: TableActions;
   onSelect: (table: number) => void;
   onSettings: (s: Settings) => void;
-  onExport: () => void;
+  onDownload: (scope: DownloadScope) => void;
   onPrint: () => void;
 }
 
@@ -48,7 +52,7 @@ function Heading({ children }: { children: ReactNode }) {
 }
 
 export default function ControlPanel(props: ControlPanelProps) {
-  const { width, settings, tables, selected, report, geo, busy, canUndo, message, actions, onSelect, onSettings, onExport, onPrint } = props;
+  const { width, settings, tables, selected, report, geo, page, pages, busy, canUndo, message, actions, onSelect, onSettings, onDownload, onPrint } = props;
   const [error, setError] = useState('');
   const D = DEFAULT_SETTINGS;
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch });
@@ -169,15 +173,13 @@ export default function ControlPanel(props: ControlPanelProps) {
       </div>
 
       <footer className="space-y-2 border-t border-slate-800 px-5 py-4">
-        <button type="button" disabled={busy} onClick={onPrint} className={mainCls}>
-          <Printer size={16} /> Imprimir todas o guardar PDF
-        </button>
+        <DownloadButton page={page} pages={pages} disabled={busy || tooBig} onDownload={onDownload} />
         <div className="flex gap-2">
           <div className="flex-1">
             <Segmented options={EXPORT_DPI_OPTIONS.map((value) => ({ value, label: `${value} DPI` }))} value={settings.exportDpi} onChange={(exportDpi) => set({ exportDpi })} />
           </div>
-          <button type="button" disabled={busy || tooBig} onClick={onExport} className={smallCls}>
-            <Download size={14} /> PNG de esta hoja
+          <button type="button" disabled={busy} onClick={onPrint} className={smallCls}>
+            <Printer size={14} /> Imprimir todas
           </button>
         </div>
         {tooBig && <p className="text-[11px] text-amber-300">La hoja es muy grande para esta calidad. Baja los DPI.</p>}

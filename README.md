@@ -64,7 +64,7 @@ Borde de 4 estilos y cualquier color, esquinas redondeadas, separación entre ca
 
 ### Listo para imprimir
 
-El juego completo en PDF, o cada hoja en PNG a tamaño real. Estas tres son descargas reales, con 1, 2 y 4 tablas.
+El juego completo en un PDF a tamaño real, o solo la hoja que estás viendo. Así salen con 1, 2 y 4 tablas por hoja.
 
 <img src="docs/media/galeria.webp" alt="Tres hojas exportadas con 1, 2 y 4 tablas por hoja">
 
@@ -96,7 +96,7 @@ Antes de imprimir todo el juego, imprime una hoja y escanea su QR con un celular
 | **Tablas por hoja** | 1, 2 (hoja horizontal) o 4, con líneas para cortar opcionales |
 | **Margen** | De 0 a 3 cm (predeterminado 0.8 cm) |
 | **QR** | De 1.5 a 3 cm (predeterminado 1.8 cm) |
-| **Exportación** | Impresión o PDF de todas las hojas; PNG a 360 o 720 DPI con metadato pHYs. Carta a 360 DPI: 3060 × 3960 px |
+| **Exportación** | PDF a 360 o 720 DPI con todas las hojas o solo la actual, e impresión directa. Carta a 360 DPI: 3060 × 3960 px |
 | **Guardado** | Tablas y ajustes se guardan solos en el navegador; también en un archivo `.json` |
 
 <details>
@@ -159,6 +159,7 @@ src/
     Viewer.tsx             página que abre el QR, pensada para celular
     SetGallery.tsx         galería con todas las tablas del juego de un QR
     ControlPanel.tsx       panel lateral: generador, tablas, hoja, guardar e imprimir
+    DownloadButton.tsx     descargar el PDF: todas las hojas o solo la actual
     RepeatMeter.tsx        indicador de repeticiones
     CardSetSection.tsx     cargar un conjunto de imágenes
     BorderSection.tsx      borde de las cartas
@@ -180,7 +181,8 @@ src/
     cardSets.ts            conjuntos de imágenes
     cardBackgrounds.json   colores de relleno (los genera scripts/fondos.py)
     dimensions.ts          medidas de hoja, DPI y límites
-    exportPng.ts           html-to-image + inserción de los DPI elegidos en el PNG
+    exportPdf.ts           captura las hojas con html-to-image y descarga el PDF
+    pdf.ts                 arma el PDF con una imagen por página
     defaults.ts            valores de fábrica
     config.ts              exportar / importar / validar el juego en .json
     storage.ts             guardado en el navegador
