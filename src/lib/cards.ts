@@ -13,23 +13,11 @@ const NAMES = [
 export interface Card {
   id: number;
   name: string;
-  /** URL de la imagen, o undefined si todavía no está en `src/assets/cartas/`. */
-  image: string | undefined;
 }
 
-// Vite resuelve la lista al compilar: basta con copiar los archivos en la carpeta.
-const FILES = import.meta.glob<string>('../assets/cartas/*.{png,jpg,jpeg,webp,avif,svg}', { eager: true, query: '?url', import: 'default' });
-
-const IMAGES = new Map<number, string>();
-for (const [path, url] of Object.entries(FILES)) {
-  const number = /\/0*(\d+)[^/]*$/.exec(path)?.[1];
-  if (number) IMAGES.set(Number(number), url);
-}
-
-export const CARDS: readonly Card[] = NAMES.map((name, i) => ({ id: i + 1, name, image: IMAGES.get(i + 1) }));
+export const CARDS: readonly Card[] = NAMES.map((name, i) => ({ id: i + 1, name }));
 export const CARD_COUNT = CARDS.length;
 export const TABLE_SIZE = 16;
-export const MISSING_IMAGES = CARDS.filter((c) => !c.image).length;
 
 export const getCard = (id: number): Card => CARDS[id - 1];
 
@@ -52,7 +40,8 @@ export function placeCard(table: Table, index: number, card: number): Table {
   return next;
 }
 
-const plain = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Minúsculas y sin acentos, para comparar textos. */
+export const plain = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Busca por número exacto o por nombre, sin importar acentos. */
 export function searchCards(query: string): readonly Card[] {

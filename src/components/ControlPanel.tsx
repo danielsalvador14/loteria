@@ -1,9 +1,9 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { Copy, Dices, Download, Plus, Printer, RefreshCw, Trash2, Undo2 } from 'lucide-react';
+import CardSetSection from './CardSetSection';
 import PageSection from './PageSection';
 import RepeatMeter from './RepeatMeter';
 import { FieldLabel, Section, Segmented, Slider, Toggle } from './ui';
-import { MISSING_IMAGES } from '../lib/cards';
 import { downloadConfig, parseConfig, type GameFile } from '../lib/config';
 import { DEFAULT_SETTINGS } from '../lib/defaults';
 import { EXPORT_DPI_OPTIONS, QR_LIMITS, exceedsCanvasLimit, type Geometry } from '../lib/dimensions';
@@ -121,6 +121,9 @@ export default function ControlPanel(props: ControlPanelProps) {
           </div>
         </Section>
 
+        <Heading>Cartas</Heading>
+        <CardSetSection cardSet={settings.cardSet} onCardSet={(cardSet) => set({ cardSet })} />
+
         <Heading>Hoja</Heading>
         <Section>
           <FieldLabel>Tablas por hoja</FieldLabel>
@@ -163,7 +166,6 @@ export default function ControlPanel(props: ControlPanelProps) {
       </div>
 
       <footer className="space-y-2 border-t border-slate-800 px-5 py-4">
-        {MISSING_IMAGES > 0 && <p className="text-[11px] text-amber-300">Faltan {MISSING_IMAGES} de 54 imágenes: esas cartas salen provisionales.</p>}
         <button type="button" disabled={busy} onClick={onPrint} className={mainCls}>
           <Printer size={16} /> Imprimir todas o guardar PDF
         </button>

@@ -10,5 +10,6 @@ export const DEFAULT_SETTINGS: Settings = {
   qrCm: 1.8,
   gapMm: 1,
   fit: 'contain',
+  cardSet: null,
   cutLines: true,
 };

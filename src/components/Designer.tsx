@@ -200,6 +200,7 @@ export default function Designer({ openLast }: DesignerProps) {
           <CardPicker
             table={tables[picking.table]}
             index={picking.index}
+            cardSet={settings.cardSet}
             others={others}
             onClose={() => setPicking(null)}
             onChoose={(next) => {
