@@ -24,14 +24,14 @@ interface Game {
 }
 
 interface DesignerProps {
-  /** Abre el juego en la última tabla (recién agregada desde un enlace). */
-  openLast?: boolean;
+  /** Índice de la tabla que se muestra al abrir (la recién agregada o la que se veía en el QR). */
+  initialSelected?: number;
   /** Juego completo que viene de un QR: reemplaza al guardado, que queda en «Deshacer». */
   incoming?: readonly GameTable[];
 }
 
 /** Generador, editor y exportación del juego de tablas. */
-export default function Designer({ openLast, incoming }: DesignerProps) {
+export default function Designer({ initialSelected = 0, incoming }: DesignerProps) {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [game, setGame] = useState<Game>(() => {
     const saved = loadTables();
@@ -39,7 +39,7 @@ export default function Designer({ openLast, incoming }: DesignerProps) {
     return { tables: saved.length ? saved : createGame(settings.count), past: [] };
   });
   const { tables } = game;
-  const [selectedRaw, setSelected] = useState(() => (openLast ? tables.length - 1 : 0));
+  const [selectedRaw, setSelected] = useState(initialSelected);
   const selected = Math.min(selectedRaw, tables.length - 1);
   const [picking, setPicking] = useState<{ table: number; index: number } | null>(null);
   const [panelWidth, setPanelWidth] = useState(() => loadPanelWidth(PANEL_MIN));
