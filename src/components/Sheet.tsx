@@ -1,4 +1,3 @@
-import type { Ref } from 'react';
 import TableGrid from './TableGrid';
 import TableQr from './TableQr';
 import { FOOTER_GAP, type Geometry } from '../lib/dimensions';
@@ -11,17 +10,16 @@ interface SheetProps {
   /** Índice en el juego de la primera tabla de esta hoja. */
   first: number;
   onPick?: (table: number, index: number) => void;
-  ref?: Ref<HTMLDivElement>;
 }
 
 const cm = (v: number): string => `${v}cm`;
 const cutCls = 'pointer-events-none absolute border-dashed border-slate-400';
 
-/** Hoja a tamaño real en cm: es el nodo que se exporta a PNG y el que se imprime. */
-export default function Sheet({ settings, geo, tables, first, onPick, ref }: SheetProps) {
+/** Hoja a tamaño real en cm: es el nodo que se exporta a PDF y el que se imprime. */
+export default function Sheet({ settings, geo, tables, first, onPick }: SheetProps) {
   const { page, perPage, qrCm, gapMm, fit, cardSet, border, cutLines } = settings;
   return (
-    <div ref={ref} className="sheet relative box-border overflow-hidden bg-white text-black" style={{ width: cm(geo.sheet.w), height: cm(geo.sheet.h), padding: cm(page.margin) }}>
+    <div className="sheet relative box-border overflow-hidden bg-white text-black" style={{ width: cm(geo.sheet.w), height: cm(geo.sheet.h), padding: cm(page.margin) }}>
       <div className="grid" style={{ gridTemplateColumns: `repeat(${geo.cols}, ${geo.table.w}cm)`, gridAutoRows: cm(geo.table.h), gap: cm(geo.tableGap) }}>
         {tables.slice(first, first + perPage).map(({ cards: table, ref: setRef }, i) => (
           <div key={i} className="flex min-h-0 flex-col" style={{ gap: cm(FOOTER_GAP) }}>

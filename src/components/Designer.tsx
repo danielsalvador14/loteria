@@ -3,11 +3,12 @@ import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import CardPicker from './CardPicker';
 import ControlPanel, { type TableActions } from './ControlPanel';
+import type { DownloadScope } from './DownloadButton';
 import EditBanner from './EditBanner';
 import PanelResizer from './PanelResizer';
 import Sheet from './Sheet';
-import { getGeometry } from '../lib/dimensions';
-import { exportSheetPng } from '../lib/exportPng';
+import { getGeometry, type Geometry } from '../lib/dimensions';
+import { exportSheetsPdf } from '../lib/exportPdf';
 import { analyzeRepeats } from '../lib/rules';
 import { loadPanelWidth, loadSettings, loadTables, savePanelWidth, saveSettings, saveTables } from '../lib/storage';
 import { createExtra, createGame } from '../lib/tableSet';
@@ -21,6 +22,14 @@ const MAX_UNDO = 50;
 interface Game {
   tables: readonly GameTable[];
   past: readonly (readonly GameTable[])[];
+}
+
+/** Hojas montadas fuera de pantalla: una copia fija, para que editar mientras se exporta no las altere. */
+interface Offscreen {
+  settings: Settings;
+  geo: Geometry;
+  tables: readonly GameTable[];
+  pages: readonly number[];
 }
 
 interface DesignerProps {
@@ -46,11 +55,10 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
   const [windowW, setWindowW] = useState(() => window.innerWidth);
   const [viewport, setViewport] = useState({ width: 800, height: 900 });
   const [busy, setBusy] = useState(false);
-  const [printing, setPrinting] = useState(false);
+  const [offscreen, setOffscreen] = useState<Offscreen | null>(null);
   const [message, setMessage] = useState('');
-  const sheetRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const printRef = useRef<HTMLDivElement>(null);
+  const offscreenRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => saveSettings(settings), [settings]);
   useEffect(() => saveTables(tables), [tables]);
@@ -64,7 +72,7 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
 
   // En algunos celulares print() regresa antes de imprimir: las hojas se quitan hasta que el navegador avisa
   useEffect(() => {
-    const done = () => setPrinting(false);
+    const done = () => setOffscreen(null);
     window.addEventListener('afterprint', done);
     return () => window.removeEventListener('afterprint', done);
   }, []);
@@ -122,23 +130,33 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
     },
   };
 
-  const onExport = async () => {
-    if (!sheetRef.current) return;
+  /** Monta las hojas fuera de pantalla y las devuelve cuando ya cargaron sus fuentes e imágenes. */
+  const mountSheets = async (which: readonly number[]): Promise<HTMLElement[]> => {
+    flushSync(() => setOffscreen({ settings, geo, tables, pages: which }));
+    const root = offscreenRef.current;
+    if (!root) throw new Error('No se pudieron preparar las hojas.');
+    await Promise.all([document.fonts.ready, ...[...root.querySelectorAll('img')].map((img) => img.decode())]);
+    return [...root.querySelectorAll<HTMLElement>('.sheet')];
+  };
+  const allPages = Array.from({ length: pages }, (_, p) => p);
+
+  const onDownload = async (scope: DownloadScope) => {
+    const which = scope === 'all' ? allPages : [pageIndex];
+    const name = scope === 'all' ? `loteria-${tables.length}-tablas` : `loteria-hoja-${pageIndex + 1}`;
     setBusy(true);
-    setMessage('Generando la imagen…');
-    // Espera un frame para que la interfaz muestre el aviso antes de capturar
-    await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    setMessage('Preparando el PDF…');
     try {
-      const { width, height } = await exportSheetPng(sheetRef.current, {
-        exportPx: geo.exportPx,
-        dpi: geo.exportDpi,
-        filename: `loteria-hoja-${pageIndex + 1}-${geo.exportDpi}dpi.png`,
+      await exportSheetsPdf(await mountSheets(which), {
+        geo,
+        filename: `${name}-${geo.exportDpi}dpi.pdf`,
+        onProgress: (page) => setMessage(which.length === 1 ? 'Generando el PDF…' : `Generando la hoja ${page} de ${which.length}…`),
       });
-      setMessage(`✔ Exportado: ${width} × ${height} px a ${geo.exportDpi} DPI`);
+      setMessage(`✔ PDF descargado: ${which.length === 1 ? '1 página' : `${which.length} páginas`} a ${geo.exportDpi} DPI`);
     } catch (err) {
       console.error(err);
-      setMessage('✖ Error al exportar. Revisa la consola.');
+      setMessage('✖ Error al generar el PDF. Revisa la consola.');
     } finally {
+      setOffscreen(null);
       setBusy(false);
     }
   };
@@ -146,16 +164,14 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
   const onPrint = async () => {
     setBusy(true);
     setMessage('');
-    // Las hojas solo existen mientras se imprime; se espera a que carguen sus imágenes
-    flushSync(() => setPrinting(true));
     try {
-      const images = [...(printRef.current?.querySelectorAll('img') ?? [])];
-      await Promise.all([document.fonts.ready, ...images.map((img) => img.decode())]);
+      await mountSheets(allPages);
+      // Las hojas se quitan en «afterprint»
       window.print();
     } catch (err) {
       console.error(err);
       setMessage('✖ No se pudieron cargar las imágenes para imprimir.');
-      setPrinting(false);
+      setOffscreen(null);
     } finally {
       setBusy(false);
     }
@@ -171,13 +187,15 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
           selected={selected}
           report={report}
           geo={geo}
+          page={pageIndex + 1}
+          pages={pages}
           busy={busy}
           canUndo={game.past.length > 0}
           message={message}
           actions={actions}
           onSelect={setSelected}
           onSettings={setSettings}
-          onExport={onExport}
+          onDownload={onDownload}
           onPrint={onPrint}
         />
         <div className="contents max-md:hidden">
@@ -199,7 +217,7 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
           <div ref={viewportRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
             <div className="flex-none shadow-2xl" style={{ width: w * scale, height: h * scale }}>
               <div style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-                <Sheet ref={sheetRef} settings={settings} geo={geo} tables={tables} first={pageIndex * perPage} onPick={(table, index) => setPicking({ table, index })} />
+                <Sheet settings={settings} geo={geo} tables={tables} first={pageIndex * perPage} onPick={(table, index) => setPicking({ table, index })} />
               </div>
             </div>
           </div>
@@ -220,11 +238,11 @@ export default function Designer({ initialSelected = 0, incoming }: DesignerProp
         )}
       </div>
 
-      {printing && (
-        <div ref={printRef} className="print-area">
-          <style>{`@page { size: ${geo.sheet.w}cm ${geo.sheet.h}cm; margin: 0; }`}</style>
-          {Array.from({ length: pages }, (_, p) => (
-            <Sheet key={p} settings={settings} geo={geo} tables={tables} first={p * perPage} />
+      {offscreen && (
+        <div ref={offscreenRef} className="print-area">
+          <style>{`@page { size: ${offscreen.geo.sheet.w}cm ${offscreen.geo.sheet.h}cm; margin: 0; }`}</style>
+          {offscreen.pages.map((p) => (
+            <Sheet key={p} settings={offscreen.settings} geo={offscreen.geo} tables={offscreen.tables} first={p * offscreen.settings.perPage} />
           ))}
         </div>
       )}
