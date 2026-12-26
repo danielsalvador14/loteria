@@ -3,10 +3,21 @@
 export type ExportDpi = 360 | 720;
 export type PagePresetId = 'carta' | 'oficio-mx' | 'custom';
 export type TablesPerPage = 1 | 2 | 4;
-/** Cómo se acomoda la imagen en su casilla: completa o llenando el espacio (recorta). */
+/** Cómo se acomoda la imagen en su casilla: completa (con relleno del color de sus orillas) o recortada. */
 export type CardFit = 'contain' | 'cover';
 /** Conjunto de imágenes: el nombre de su carpeta en `public/`. */
 export type CardSetId = 'cartas_ejemplo' | 'original';
+/** `none` = sin imágenes, solo número y nombre. */
+export type CardSetChoice = CardSetId | 'none';
+export type BorderStyle = 'none' | 'solid' | 'double' | 'dashed' | 'dotted';
+
+/** Borde de cada carta; `radiusMm` redondea las esquinas aunque no haya línea. */
+export interface CardBorder {
+  style: BorderStyle;
+  widthMm: number;
+  color: string;
+  radiusMm: number;
+}
 
 /** Hoja: medidas y margen en cm. */
 export interface Page {
@@ -33,8 +44,8 @@ export interface Settings {
   /** Separación entre cartas en mm. */
   gapMm: number;
   fit: CardFit;
-  /** Imágenes de las cartas; null = sin imágenes, solo número y nombre. */
-  cardSet: CardSetId | null;
+  cardSet: CardSetChoice;
+  border: CardBorder;
   /** Líneas punteadas para cortar cuando hay varias tablas por hoja. */
   cutLines: boolean;
 }

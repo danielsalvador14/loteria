@@ -1,9 +1,9 @@
 import { isTable } from './cards';
 import { isCardSetId } from './cardSets';
-import { DEFAULT_SETTINGS } from './defaults';
+import { BORDER_LIMITS, DEFAULT_SETTINGS } from './defaults';
 import { isExportDpi, QR_LIMITS, sanitizePage } from './dimensions';
 import { MAX_TABLES } from './generator';
-import type { Settings, Table } from './types';
+import type { BorderStyle, CardBorder, Settings, Table } from './types';
 
 export const CONFIG_APP = 'loteria';
 export const CONFIG_VERSION = 1;
@@ -13,6 +13,20 @@ type UnknownRecord = Record<string, unknown>;
 const isRecord = (v: unknown): v is UnknownRecord => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, min: number, max: number, def: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def;
+
+const BORDER_STYLES: readonly unknown[] = ['none', 'solid', 'double', 'dashed', 'dotted'] satisfies BorderStyle[];
+const isBorderStyle = (v: unknown): v is BorderStyle => BORDER_STYLES.includes(v);
+
+function normalizeBorder(raw: unknown): CardBorder {
+  const D = DEFAULT_SETTINGS.border;
+  const b = isRecord(raw) ? raw : {};
+  return {
+    style: isBorderStyle(b.style) ? b.style : D.style,
+    widthMm: num(b.widthMm, BORDER_LIMITS.minWidth, BORDER_LIMITS.maxWidth, D.widthMm),
+    color: typeof b.color === 'string' && /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : D.color,
+    radiusMm: num(b.radiusMm, 0, BORDER_LIMITS.maxRadius, D.radiusMm),
+  };
+}
 
 /** Completa con valores por defecto y corrige datos inválidos (sirve para versiones viejas o futuras). */
 export function normalizeSettings(raw: unknown): Settings {
@@ -26,7 +40,8 @@ export function normalizeSettings(raw: unknown): Settings {
     qrCm: num(s.qrCm, QR_LIMITS.min, QR_LIMITS.max, D.qrCm),
     gapMm: num(s.gapMm, 0, 5, D.gapMm),
     fit: s.fit === 'contain' || s.fit === 'cover' ? s.fit : D.fit,
-    cardSet: isCardSetId(s.cardSet) ? s.cardSet : D.cardSet,
+    cardSet: s.cardSet === 'none' || isCardSetId(s.cardSet) ? s.cardSet : D.cardSet,
+    border: normalizeBorder(s.border),
     cutLines: typeof s.cutLines === 'boolean' ? s.cutLines : D.cutLines,
   };
 }

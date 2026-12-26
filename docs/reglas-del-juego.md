@@ -83,7 +83,7 @@ Abre la página publicada con la tabla en el enlace: `…/loteria/#` y 16 letras
 | 17 | El Bandolón | 35 | La Estrella | 53 | El Arpa |
 | 18 | El Violoncello | 36 | El Cazo | 54 | La Rana |
 
-Las imágenes vienen en dos conjuntos (`src/lib/cardSets.ts`), y de fábrica no se carga ninguno:
+Las imágenes vienen en dos conjuntos (`src/lib/cardSets.ts`), y de fábrica se carga el de ejemplo:
 
 - `cartas_ejemplo`: solo el dibujo; la app pone encima el número y el nombre.
 - `original`: ya incluyen número y nombre, así que la app solo las coloca.

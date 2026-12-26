@@ -9,6 +9,7 @@ carta provisional con su número y nombre.
   `svg`. Una sola imagen por carta.
 - La imagen lleva **solo el dibujo**: la app le pone encima el número (arriba a la izquierda) y el nombre
   (abajo). Conviene dejar libres esas orillas.
-- Todas de 2:3, en vertical. Si cambia la proporción, actualiza `ratio` en `src/lib/cardSets.ts`.
+- Todas de 2:3, en vertical.
 - La lista de números y nombres está en `docs/reglas-del-juego.md`.
-- Después de agregar imágenes con `npm run dev` abierto, reinícialo.
+- Después de agregar o cambiar imágenes, ejecuta `python3 scripts/fondos.py` (colores de relleno) y
+  reinicia `npm run dev`.

@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { Copy, Dices, Download, Plus, Printer, RefreshCw, Trash2, Undo2 } from 'lucide-react';
+import BorderSection from './BorderSection';
 import CardSetSection from './CardSetSection';
 import PageSection from './PageSection';
 import RepeatMeter from './RepeatMeter';
@@ -140,12 +141,13 @@ export default function ControlPanel(props: ControlPanelProps) {
           <Segmented
             options={[
               { value: 'contain', label: 'Completa' },
-              { value: 'cover', label: 'Llenar la hoja (recorta)' },
+              { value: 'cover', label: 'Llenar (recorta)' },
             ]}
             value={settings.fit}
             def={D.fit}
             onChange={(fit) => set({ fit })}
           />
+          <BorderSection border={settings.border} onBorder={(border) => set({ border })} />
         </Section>
         <PageSection page={settings.page} geo={geo} onPage={(page) => set({ page })} />
 
