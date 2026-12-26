@@ -19,14 +19,29 @@ function seededRng(seed: number): () => number {
   };
 }
 
+/** Cuántas tablas tiene el juego original y cuántas agregó cada expansión. */
+export const partsOf = (ref: SetRef): readonly number[] => ref.parts ?? [ref.count];
+
+/** De qué expansión es una tabla, desde 1; 0 si es del juego original o se agregó a mano. */
+export function expansionOf(ref: SetRef): number {
+  let last = 0;
+  return Math.max(0, partsOf(ref).findIndex((size) => ref.number <= (last += size)));
+}
+
+/**
+ * El mismo juego con `extra` tablas más. No hace falta otra semilla: las tablas salen en orden y cada una evita
+ * a las anteriores, así que al pedir más salen las mismas del principio y después las nuevas.
+ */
+export const expandRef = (ref: SetRef, extra: number): SetRef => ({ ...ref, count: ref.count + extra, parts: [...partsOf(ref), extra] });
+
 /** Une las tablas de un juego con su semilla y su número. */
-export const toGame = (tables: readonly Table[], seed: number): GameTable[] =>
-  tables.map((cards, i) => ({ cards, ref: { seed, count: tables.length, number: i + 1 }, edited: false }));
+export const toGame = (tables: readonly Table[], ref: SetRef): GameTable[] =>
+  tables.map((cards, i) => ({ cards, ref: { ...ref, number: i + 1 }, edited: false }));
 
 /** Juego nuevo de `count` tablas con una semilla al azar. */
 export function createGame(count: number): GameTable[] {
   const [seed] = crypto.getRandomValues(new Uint32Array(1));
-  return toGame(generateTables(count, [], seededRng(seed)), seed);
+  return toGame(generateTables(count, [], seededRng(seed)), { seed, count, number: 1 });
 }
 
 /** Tabla nueva que no estaba en el juego: conoce su semilla, pero va con el número 0. */

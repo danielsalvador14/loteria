@@ -1,21 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download } from 'lucide-react';
 
-/** Qué hojas lleva el PDF: el juego completo o solo la que se está viendo. */
-export type DownloadScope = 'all' | 'page';
+/** Qué hojas lleva el PDF: el juego completo, solo la que se está viendo o solo las tablas de la última expansión. */
+export type DownloadScope = 'all' | 'page' | 'expansion';
+
+/** Última expansión del juego. */
+export interface ExpansionInfo {
+  number: number;
+  /** Hojas que ocupan sus tablas. */
+  pages: number;
+}
 
 interface DownloadButtonProps {
   /** Hoja que se está viendo, contando desde 1. */
   page: number;
   pages: number;
+  /** null si el juego no se ha expandido. */
+  expansion: ExpansionInfo | null;
   disabled: boolean;
   onDownload: (scope: DownloadScope) => void;
 }
 
+const countPages = (n: number): string => (n === 1 ? '1 página' : `${n} páginas`);
+
 const partCls = 'flex items-center justify-center gap-2 bg-amber-500 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50';
 
-/** Botón que descarga todas las hojas en PDF, con un menú a la derecha para elegir solo la actual. */
-export default function DownloadButton({ page, pages, disabled, onDownload }: DownloadButtonProps) {
+/** Botón que descarga todas las hojas en PDF, con un menú a la derecha para elegir solo la actual o la expansión. */
+export default function DownloadButton({ page, pages, expansion, disabled, onDownload }: DownloadButtonProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -44,7 +55,8 @@ export default function DownloadButton({ page, pages, disabled, onDownload }: Do
   };
 
   const options: readonly { scope: DownloadScope; label: string; note: string }[] = [
-    { scope: 'all', label: 'Todas las hojas', note: pages === 1 ? '1 página' : `${pages} páginas` },
+    { scope: 'all', label: 'Todas las hojas', note: countPages(pages) },
+    ...(expansion ? [{ scope: 'expansion' as const, label: `Solo la expansión ${expansion.number}`, note: countPages(expansion.pages) }] : []),
     { scope: 'page', label: 'Solo la hoja actual', note: `Hoja ${page}` },
   ];
 

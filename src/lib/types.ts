@@ -36,8 +36,10 @@ export type Table = readonly number[];
 /** De qué juego salió una tabla: con la semilla se vuelve a generar completo. */
 export interface SetRef {
   seed: number;
-  /** Cuántas tablas tiene el juego original. */
+  /** Cuántas tablas tiene el juego, con sus expansiones. */
   count: number;
+  /** Solo si se expandió: cuántas tablas tenía el juego original y cuántas agregó cada expansión; suman `count`. */
+  parts?: readonly number[];
   /** Número de la tabla en ese juego, desde 1; 0 si se agregó después. */
   number: number;
 }

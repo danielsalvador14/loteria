@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, LayoutGrid, Pencil, Plus, Square, SquarePen } from 'lucide-react';
 import CardPicker from './CardPicker';
 import EditBanner from './EditBanner';
+import ExpandSet from './ExpandSet';
 import SetGallery, { type GalleryItem } from './SetGallery';
 import TableGrid from './TableGrid';
 import { MAX_TABLES } from '../lib/generator';
 import { loadSettings, loadTables, saveTables } from '../lib/storage';
 import { encodeTable, type DecodedTable } from '../lib/tableCode';
-import { rebuildSet, toGame } from '../lib/tableSet';
-import type { GameTable, Table } from '../lib/types';
+import { expansionOf, rebuildSet, toGame } from '../lib/tableSet';
+import type { GameTable, SetRef, Table } from '../lib/types';
 
 /** Cómo se abre el generador: tal cual, en la tabla `selected` (índice) o con otro juego. */
 export type HomeTarget = { selected?: number; game?: GameTable[] };
@@ -103,24 +104,37 @@ function TableViewer({ scanned: { table: printed, ref }, onHome }: { scanned: De
     onHome({ selected: tables.length });
   };
 
-  const openGame = () => {
-    if (!ref || !original || !game) return;
-    const full: GameTable[] = toGame(original, ref.seed).map((t, i) => (same(t.cards, game[i]) ? t : { ...t, cards: game[i], edited: true }));
+  /** Abre en el generador el juego de `setRef`, con los cambios puestos y la tabla extra al final. */
+  const openGame = (set: readonly Table[], setRef: SetRef, selected?: number) => {
+    const full: GameTable[] = toGame(set, setRef).map((t, i) => {
+      const cards = changed.get(i + 1);
+      return !cards || same(t.cards, cards) ? t : { ...t, cards, edited: true };
+    });
     const extra = changed.get(0);
-    if (extra && full.length < MAX_TABLES) full.push({ cards: extra, ref: { ...ref, number: 0 }, edited: true });
-    onHome({ game: full, selected: number === 0 ? full.length - 1 : number - 1 });
+    if (extra && full.length < MAX_TABLES) full.push({ cards: extra, ref: { ...setRef, number: 0 }, edited: true });
+    onHome({ game: full, selected: selected ?? full.length - 1 });
   };
 
   const first = own === 0 ? 0 : 1;
+  /** Título de cada grupo de la galería, por el número de su primera tabla; solo si el juego se expandió. */
+  const headings = new Map<number, string>();
+  if (ref?.parts) {
+    let start = 1;
+    ref.parts.forEach((size, i) => {
+      headings.set(start, `${i === 0 ? 'Juego original' : `Expansión ${i}`} (${size})`);
+      start += size;
+    });
+  }
+  const expansion = ref ? expansionOf({ ...ref, number }) : 0;
   const items: GalleryItem[] =
     ref && original
       ? Array.from({ length: ref.count + 1 - first }, (_, i) => {
           const n = first + i;
-          return { number: n, table: tableAt(n), edited: editedAt(n) };
+          return { number: n, table: tableAt(n), edited: editedAt(n), heading: headings.get(n) };
         })
       : [];
 
-  const title = !ref ? 'Tabla de lotería' : gallery ? `Juego de ${ref.count} tablas` : number === 0 ? `Tabla extra de un juego de ${ref.count}` : `Tabla ${number} de ${ref.count}`;
+  const title = !ref ? 'Tabla de lotería' : gallery ? `Juego de ${ref.count} tablas` : number === 0 ? `Tabla extra de un juego de ${ref.count}` : `Tabla ${number} de ${ref.count}${expansion ? ` · Expansión\u00a0${expansion}` : ''}`;
   const hint = gallery
     ? 'Toca una tabla para verla en grande.'
     : editing
@@ -188,7 +202,7 @@ function TableViewer({ scanned: { table: printed, ref }, onHome }: { scanned: De
         {ref ? (
           // En la galería queda a la vista aunque haya muchas tablas
           <div className={gallery ? 'sticky bottom-0 -mx-4 bg-slate-950/95 px-4 py-3' : ''}>
-            <button type="button" disabled={!original} onClick={openGame} className={`${buttonCls} w-full border border-slate-600`}>
+            <button type="button" disabled={!original} onClick={() => original && openGame(original, ref, number === 0 ? undefined : number - 1)} className={`${buttonCls} w-full border border-slate-600`}>
               <SquarePen size={16} /> Editar este juego en el generador
             </button>
             <p className="mt-1 text-center text-[11px] text-slate-400">
@@ -200,6 +214,7 @@ function TableViewer({ scanned: { table: printed, ref }, onHome }: { scanned: De
             Ir al generador de tablas
           </button>
         )}
+        {ref && !gallery && !editing && <ExpandSet setRef={ref} hasSaved={hasSaved} onExpand={(set, next) => openGame(set, next, ref.count)} />}
         {picking !== null && <CardPicker table={table} index={picking} cardSet={cardSet} others={others} onChoose={change} onClose={() => setPicking(null)} />}
       </main>
     </>

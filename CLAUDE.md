@@ -22,6 +22,7 @@ editan aquí, sino en el repositorio `core-ai`.
 ```
 App.tsx  ── según el # del enlace:
   ├─ Viewer.tsx    con código: la tabla del QR y «editar una copia» (pensado para celular)
+  │    ├─ ExpandSet.tsx   pedir más tablas con la misma semilla
   │    └─ SetGallery.tsx  todas las tablas del juego en miniatura
   └─ Designer.tsx  sin código: settings, juego de tablas con historial (deshacer), exportación
        ├─ ControlPanel.tsx  generador, lista de tablas, hoja, guardar e imprimir
@@ -29,7 +30,7 @@ App.tsx  ── según el # del enlace:
        │    ├─ CardSetSection  cargar un conjunto de imágenes por su nombre
        │    ├─ BorderSection   borde de las cartas
        │    ├─ PageSection     tamaño de hoja y margen
-       │    └─ DownloadButton  PDF de todas las hojas o solo de la actual
+       │    └─ DownloadButton  PDF de todas las hojas, la actual o la última expansión
        ├─ PanelResizer.tsx  (divisor; oculto en celular)
        ├─ Sheet.tsx         (hoja a tamaño real en cm; se exporta y se imprime)
        │    └─ TableGrid → CardFace (imagen o carta provisional) y TableQr
@@ -38,7 +39,7 @@ App.tsx  ── según el # del enlace:
 ```
 
 - **Tablas**: `lib/cards.ts` (54 cartas, `isTable`, `placeCard`), `lib/rules.ts` (formas
-  de ganar y repeticiones), `lib/generator.ts`, `lib/tableSet.ts` (juego a partir de una semilla; generador
+  de ganar y repeticiones), `lib/generator.ts`, `lib/tableSet.ts` (juego a partir de una semilla y sus expansiones; generador
   congelado por `SEED_VERSION`), `lib/tableCode.ts` (código del QR).
 - **Imágenes**: `lib/cardSets.ts` (conjuntos `cartas_ejemplo` y `original`); `vite.config.ts` lista
   los archivos de `public/<conjunto>/` y `scripts/fondos.py` genera `lib/cardBackgrounds.json`.

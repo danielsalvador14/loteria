@@ -1,6 +1,7 @@
 import TableGrid from './TableGrid';
 import TableQr from './TableQr';
 import { FOOTER_GAP, type Geometry } from '../lib/dimensions';
+import { expansionOf } from '../lib/tableSet';
 import type { GameTable, Settings } from '../lib/types';
 
 interface SheetProps {
@@ -9,6 +10,8 @@ interface SheetProps {
   tables: readonly GameTable[];
   /** Índice en el juego de la primera tabla de esta hoja. */
   first: number;
+  /** Número que se imprime en cada tabla, si `tables` es solo una parte del juego; si falta, su lugar en la lista. */
+  numbers?: readonly number[];
   onPick?: (table: number, index: number) => void;
 }
 
@@ -16,7 +19,7 @@ const cm = (v: number): string => `${v}cm`;
 const cutCls = 'pointer-events-none absolute border-dashed border-slate-400';
 
 /** Hoja a tamaño real en cm: es el nodo que se exporta a PDF y el que se imprime. */
-export default function Sheet({ settings, geo, tables, first, onPick }: SheetProps) {
+export default function Sheet({ settings, geo, tables, first, numbers, onPick }: SheetProps) {
   const { page, perPage, qrCm, gapMm, fit, cardSet, border, cutLines } = settings;
   return (
     <div className="sheet relative box-border overflow-hidden bg-white text-black" style={{ width: cm(geo.sheet.w), height: cm(geo.sheet.h), padding: cm(page.margin) }}>
@@ -29,7 +32,8 @@ export default function Sheet({ settings, geo, tables, first, onPick }: SheetPro
             <div className="flex flex-none items-center justify-between" style={{ height: cm(qrCm) }}>
               <div style={{ fontSize: '7pt', lineHeight: 1.35 }}>
                 <div className="font-semibold" style={{ fontSize: '9pt' }}>
-                  Tabla {first + i + 1}
+                  Tabla {numbers?.[first + i] ?? first + i + 1}
+                  {setRef && expansionOf(setRef) > 0 && ` · Expansión ${expansionOf(setRef)}`}
                 </div>
                 {/* Disposición en números, por si no hay celular a la mano */}
                 {[0, 4, 8, 12].map((r) => (
