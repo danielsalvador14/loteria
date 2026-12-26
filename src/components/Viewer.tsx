@@ -21,7 +21,7 @@ export default function Viewer({ table: printed, onHome }: ViewerProps) {
   const [table, setTable] = useState(printed);
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState<number | null>(null);
-  // En el celular de quien escanea no hay nada guardado: se ve sin imágenes
+  // En el celular de quien escanea no hay nada guardado: se ven las cartas de ejemplo
   const [{ cardSet }] = useState(loadSettings);
   const [error, setError] = useState('');
 

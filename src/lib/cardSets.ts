@@ -1,8 +1,14 @@
+import BACKGROUNDS from './cardBackgrounds.json';
 import { CARDS, plain } from './cards';
-import type { CardSetId } from './types';
+import type { CardSetChoice, CardSetId } from './types';
+
+interface CardSet {
+  /** La imagen ya trae número y nombre: la app no los agrega. */
+  labeled: boolean;
+}
 
 /** Conjuntos de imágenes: cada uno es una carpeta de `public/` con el mismo nombre. */
-const SETS: Record<CardSetId, { /** La imagen ya trae número y nombre: la app no los agrega. */ labeled: boolean }> = {
+const SETS: Record<CardSetId, CardSet> = {
   cartas_ejemplo: { labeled: false },
   original: { labeled: true },
 };
@@ -19,15 +25,34 @@ function cardOfFile(file: string): number | undefined {
   return slug ? BY_SLUG.get(slug) : Number(number);
 }
 
-const imagesOf = (set: CardSetId): ReadonlyMap<number | undefined, string> =>
-  new Map(__CARD_FILES__[set].map((file) => [cardOfFile(file), `${import.meta.env.BASE_URL}${set}/${file}`]));
+export interface CardImage {
+  url: string;
+  /** Fondo CSS que continúa las orillas de la imagen; undefined si falta correr `scripts/fondos.py`. */
+  background: string | undefined;
+}
 
-const IMAGES: Record<CardSetId, ReadonlyMap<number | undefined, string>> = {
+/** Mitad izquierda y mitad derecha, cada una con los colores de su orilla de arriba a abajo. */
+function toBackground([left, right]: string[][]): string {
+  const half = (colors: string[], side: string) => `linear-gradient(to bottom, ${colors.join(', ')}) ${side} / 50.5% 100% no-repeat`;
+  return `${half(left, 'left')}, ${half(right, 'right')}`;
+}
+
+function imagesOf(set: CardSetId): ReadonlyMap<number | undefined, CardImage> {
+  const edges: Record<string, string[][] | undefined> = BACKGROUNDS[set];
+  return new Map(
+    __CARD_FILES__[set].map((file) => {
+      const colors = edges[file];
+      return [cardOfFile(file), { url: `${import.meta.env.BASE_URL}${set}/${file}`, background: colors && toBackground(colors) }];
+    }),
+  );
+}
+
+const IMAGES: Record<CardSetId, ReadonlyMap<number | undefined, CardImage>> = {
   cartas_ejemplo: imagesOf('cartas_ejemplo'),
   original: imagesOf('original'),
 };
 
-/** URL de la imagen, o undefined si no hay conjunto cargado o le falta esa carta. */
-export const getCardImage = (set: CardSetId | null, id: number): string | undefined => (set ? IMAGES[set].get(id) : undefined);
-export const isLabeled = (set: CardSetId | null): boolean => set !== null && SETS[set].labeled;
+/** Imagen de la carta, o undefined si se eligió no usar imágenes o al conjunto le falta esa carta. */
+export const getCardImage = (set: CardSetChoice, id: number): CardImage | undefined => (set === 'none' ? undefined : IMAGES[set].get(id));
+export const isLabeled = (set: CardSetChoice): boolean => set !== 'none' && SETS[set].labeled;
 export const countMissing = (set: CardSetId): number => CARDS.filter((c) => !getCardImage(set, c.id)).length;

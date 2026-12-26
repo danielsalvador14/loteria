@@ -26,6 +26,7 @@ App.tsx  ── según el # del enlace:
        ├─ ControlPanel.tsx  generador, lista de tablas, hoja, guardar e imprimir
        │    ├─ RepeatMeter     indicador de repeticiones
        │    ├─ CardSetSection  cargar un conjunto de imágenes por su nombre
+       │    ├─ BorderSection   borde de las cartas
        │    └─ PageSection     tamaño de hoja y margen
        ├─ PanelResizer.tsx  (divisor; oculto en celular)
        ├─ Sheet.tsx         (hoja a tamaño real en cm; se exporta y se imprime)
@@ -36,7 +37,7 @@ App.tsx  ── según el # del enlace:
 - **Tablas**: `lib/cards.ts` (54 cartas, `isTable`, `placeCard`), `lib/rules.ts` (formas
   de ganar y repeticiones), `lib/generator.ts`, `lib/tableCode.ts` (código del QR).
 - **Imágenes**: `lib/cardSets.ts` (conjuntos `cartas_ejemplo` y `original`); `vite.config.ts` lista
-  los archivos de `public/<conjunto>/`.
+  los archivos de `public/<conjunto>/` y `scripts/fondos.py` genera `lib/cardBackgrounds.json`.
 - **Medidas**: `getGeometry(settings)` en `lib/dimensions.ts`; con 2 tablas la hoja va horizontal.
 - **Impresión**: `Designer` monta todas las hojas en `.print-area` solo al imprimir (`index.css`).
 - **Guardado**: `lib/storage.ts` (localStorage) y `lib/config.ts` (`.json` y saneado).
@@ -46,5 +47,6 @@ App.tsx  ── según el # del enlace:
 - **Nuevo ajuste**: tipo en `types.ts` → valor en `DEFAULT_SETTINGS` → validación en
   `normalizeSettings` → control en `ControlPanel` → uso en `Sheet`.
 - **Nueva forma de ganar**: entrada en `WIN_PATTERNS` (`rules.ts`) y en `docs/reglas-del-juego.md`.
-- **Imágenes de cartas**: copiarlas en `public/cartas_ejemplo/` (ver su `LEEME.md`) y reiniciar `dev`.
+- **Imágenes de cartas**: copiarlas en `public/cartas_ejemplo/` (ver su `LEEME.md`), ejecutar
+  `python3 scripts/fondos.py` y reiniciar `dev`.
 - **Nueva fuente**: importarla en `main.tsx` desde Fontsource; si no, no sale en el PNG.

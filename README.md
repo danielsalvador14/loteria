@@ -16,13 +16,16 @@ Las reglas completas están en [docs/reglas-del-juego.md](docs/reglas-del-juego.
 
 ## Imágenes de las cartas
 
-La app empieza sin imágenes: cada carta muestra su número y nombre. En «Cartas» se escribe el nombre
-de un conjunto y se pulsa «Cargar cartas»:
+La app empieza con las cartas de ejemplo. Para usar otro conjunto se escribe su nombre en «Cartas» y se
+pulsa «Cargar cartas»; también se pueden quitar las imágenes y dejar solo número y nombre.
 
 | Conjunto | Carpeta | Número y nombre |
 |---|---|---|
 | `cartas_ejemplo` (libres de derechos) | [public/cartas_ejemplo/](public/cartas_ejemplo/LEEME.md) | Los agrega la app |
 | `original` | `public/original/` | Ya vienen en la imagen |
+
+Si la casilla es más ancha que la imagen, el resto se rellena con los colores de sus orillas. Al cambiar
+imágenes hay que volver a generarlos con `python3 scripts/fondos.py` (necesita Pillow).
 
 ## Uso
 
@@ -45,6 +48,7 @@ docs/
 public/
   cartas_ejemplo/          imágenes libres de derechos, solo el dibujo
   original/                imágenes con número y nombre incluidos
+scripts/fondos.py          genera los colores de relleno de las cartas
 src/
   App.tsx                  elige entre el generador y la tabla de un QR
   components/              generador, hoja, selector de cartas, página del QR y controles (ui.tsx)

@@ -3,12 +3,12 @@ import { X } from 'lucide-react';
 import CardFace from './CardFace';
 import { CARDS, getCard, placeCard, searchCards } from '../lib/cards';
 import { analyzeRepeats } from '../lib/rules';
-import type { CardSetId, Table } from '../lib/types';
+import type { CardSetChoice, Table } from '../lib/types';
 
 interface CardPickerProps {
   table: Table;
   index: number;
-  cardSet: CardSetId | null;
+  cardSet: CardSetChoice;
   /** Las demás tablas del juego, para avisar si el cambio repetiría una forma de ganar. */
   others?: readonly Table[];
   onChoose: (table: Table) => void;
